@@ -491,7 +491,7 @@ body.tab-not-home .hero { padding-bottom: 26px; }
 .album-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--pop)); border-radius: 999px; }
 .fig { position: relative; aspect-ratio: 3 / 4; border-radius: 16px; container-type: inline-size; cursor: pointer; touch-action: pan-y; --mx: 50%; --my: 50%; transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .4s cubic-bezier(.2,.8,.2,1); -webkit-tap-highlight-color: transparent; }
 .fig.tilting { transition: transform .06s linear; }
-.fig-in { position: absolute; inset: 0; border-radius: inherit; padding: 5cqw; display: flex; flex-direction: column; background: linear-gradient(160deg, var(--g1), var(--g2) 55%, var(--g3)); color: var(--ink); box-shadow: inset 0 0 0 1.2cqw rgba(255,255,255,.4), inset 0 0 0 2cqw var(--line), 0 12px 26px -12px rgba(0,0,0,.55); overflow: hidden; }
+.fig-in { position: absolute; inset: 0; border-radius: inherit; padding: 5cqw; display: flex; flex-direction: column; background: linear-gradient(160deg, var(--g1), var(--g2) 55%, var(--g3)); color: var(--ink); box-shadow: inset 0 0 0 1.2cqw rgba(255,255,255,.4), inset 0 0 0 2cqw var(--line), 0 6px 12px -8px rgba(0,0,0,.5); overflow: hidden; }
 .fig-top { display: flex; justify-content: space-between; align-items: center; padding: 2cqw 3cqw 0; font-weight: 800; font-size: 7cqw; letter-spacing: .02em; }
 .fig-top b { font-size: 6.4cqw; background: rgba(255,255,255,.35); border-radius: 999px; padding: .6cqw 3cqw; }
 .fig-photo { flex: 1; min-height: 0; margin: 2.5cqw 2cqw 2cqw; border-radius: 7cqw; overflow: hidden; background: radial-gradient(circle at 50% 35%, rgba(255,255,255,.55), rgba(255,255,255,.12)); display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 .8cqw rgba(0,0,0,.12); }
@@ -502,17 +502,18 @@ body.tab-not-home .hero { padding-bottom: 26px; }
 .fig-stats b { display: block; font-size: 8.5cqw; line-height: 1.1; font-family: 'Bricolage Grotesque','DM Sans',sans-serif; }
 .fig-stats small { font-size: 4.2cqw; font-weight: 700; letter-spacing: .05em; opacity: .75; }
 .fig-elo { text-align: center; font-size: 5.2cqw; font-weight: 800; letter-spacing: .1em; opacity: .8; padding-bottom: 1cqw; }
-.fig-foil { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(115deg, transparent 18%, rgba(255,0,140,.55) 34%, rgba(0,230,255,.55) 46%, rgba(255,240,0,.55) 58%, transparent 74%); background-size: 260% 260%; background-position: var(--mx) var(--my); mix-blend-mode: color-dodge; opacity: var(--foil, .15); pointer-events: none; }
-.fig:not(.tilting) .fig-foil { animation: foilIdle 7s ease-in-out infinite alternate; }
+.fig-foil { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(115deg, transparent 18%, rgba(255,0,140,.55) 34%, rgba(0,230,255,.55) 46%, rgba(255,240,0,.55) 58%, transparent 74%); background-size: 260% 260%; background-position: var(--mx) var(--my); opacity: calc(var(--foil, .15) * .55); pointer-events: none; }
+.figzoom .fig-foil { mix-blend-mode: color-dodge; opacity: var(--foil, .15); }
+.figzoom .fig:not(.tilting) .fig-foil { animation: foilIdle 7s ease-in-out infinite alternate; }
 @keyframes foilIdle { from { background-position: 15% 20%; } to { background-position: 85% 80%; } }
-.fig-glare { position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,.6), transparent 42%); mix-blend-mode: overlay; opacity: 0; transition: opacity .3s; pointer-events: none; }
+.fig-glare { position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,.45), transparent 42%); opacity: 0; transition: opacity .3s; pointer-events: none; }
 .fig.tilting .fig-glare { opacity: .9; }
 .fig.tier-bronzo { --foil: .12; } .fig.tier-argento { --foil: .3; } .fig.tier-oro { --foil: .55; } .fig.tier-speciale { --foil: .8; }
 .fig.empty { cursor: default; }
 .fig.empty .fig-in { background: repeating-linear-gradient(45deg, var(--surface-2), var(--surface-2) 10px, var(--surface) 10px, var(--surface) 20px); color: var(--text-muted); box-shadow: inset 0 0 0 2px var(--border); align-items: center; justify-content: center; text-align: center; gap: 3cqw; }
 .fig.empty b { font-size: 22cqw; font-family: 'Bricolage Grotesque','DM Sans',sans-serif; }
 .fig.empty small { font-size: 6cqw; font-weight: 700; padding: 0 6cqw; }
-.figzoom { position: fixed; inset: 0; z-index: 520; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 16px; padding: 24px; background: rgba(6,10,26,.82); backdrop-filter: blur(6px); }
+.figzoom { position: fixed; inset: 0; z-index: 520; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 16px; padding: 24px; background: rgba(6,10,26,.9); }
 .figzoom.open { display: flex; animation: fadeIn .22s ease-out; }
 .figzoom .fig { width: min(78vw, 340px); animation: figReveal .6s cubic-bezier(.2,.9,.3,1.1) both; }
 @keyframes figReveal { from { opacity: 0; transform: perspective(700px) rotateY(80deg) scale(.7); } to { opacity: 1; transform: perspective(700px) rotateY(0) scale(1); } }
@@ -4542,6 +4543,7 @@ function figTilt(f, px, py, on) {
   f.style.setProperty('--ry', on ? ((px - 0.5) * 26).toFixed(1) + 'deg' : '0deg');
 }
 document.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse' && !figZoomOpen) return;
   const f = e.target.closest && e.target.closest('.fig:not(.empty)');
   if (lastTilt && lastTilt !== f) { figTilt(lastTilt, 0.5, 0.5, false); lastTilt = null; }
   if (!f) return;
