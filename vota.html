@@ -475,10 +475,10 @@ body.tab-not-home .hero { padding-bottom: 26px; }
 .hp-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hp-tag { position: absolute; left: 50%; transform: translateX(-50%); z-index: 3; background: var(--tc); color: #fff; border-radius: 999px; padding: 3px 12px; font-size: 12px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; box-shadow: 0 2px 6px rgba(0,0,0,.3); max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hp-tag.top { top: 2.2%; } .hp-tag.bot { bottom: 2.2%; }
-.hp-score { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; display: flex; align-items: center; gap: 6px; background: rgba(8,16,40,.78); color: #fff; border-radius: 14px; padding: 4px 16px; backdrop-filter: blur(3px); }
-.hp-score b { font-family: 'Bricolage Grotesque','DM Sans',sans-serif; font-size: 30px; line-height: 1.1; }
-.hp-score i { font-style: normal; opacity: .6; font-size: 22px; }
-.hp-score.vs b { font-size: 20px; letter-spacing: .1em; }
+.hp-score { display: flex; align-items: center; gap: 6px; background: var(--hero-a, #0b1530); color: #fff; border-radius: 12px; padding: 2px 14px; }
+.hp-score b { font-family: 'Bricolage Grotesque','DM Sans',sans-serif; font-size: 22px; line-height: 1.2; }
+.hp-score i { font-style: normal; opacity: .6; font-size: 18px; }
+.hp-score.vs b { font-size: 15px; letter-spacing: .1em; }
 .hp-pl { position: absolute; transform: translate(-50%, -50%); z-index: 4; display: flex; flex-direction: column; align-items: center; gap: 2px; background: none; border: 0; padding: 0; box-shadow: none; cursor: pointer; width: 64px; }
 .hp-av { display: block; width: 30px; height: 30px; overflow: hidden; border-radius: 50%; border: 3px solid var(--tc); box-shadow: 0 3px 8px rgba(0,0,0,.4); line-height: 0; background: var(--tc); }
 .hp-av .avatar { border-radius: 50%; }
@@ -4319,10 +4319,10 @@ function homePitchHtml(m, mode) {
   const foot = mode === 'last'
     ? `<button type="button" class="btn-ghost" style="padding:7px 14px;font-size:13px;" onclick="openLastMatch('${m.id}')">Vedi com'è andata →</button>`
     : (isVoteOnlyMode ? '' : '<button type="button" class="btn-ghost" style="padding:7px 14px;font-size:13px;" onclick="unpublishLineup()">Ritira formazioni</button>');
-  return `<div class="home-pitch"><div class="hp-head"><strong>${head}</strong><span>${escapeHtml(fmtMatchDate(m.date))}</span></div>
+  return `<div class="home-pitch"><div class="hp-head"><strong>${head}</strong>${center}<span>${escapeHtml(fmtMatchDate(m.date))}</span></div>
     <div class="hp-field">${pitchSvgHome()}
       <div class="hp-tag top" style="--tc:${escapeHtml(cB)}">${escapeHtml(nm.B)}</div><div class="hp-tag bot" style="--tc:${escapeHtml(cA)}">${escapeHtml(nm.A)}</div>
-      ${center}${dots(m.teamB, 'B', cB)}${dots(m.teamA, 'A', cA)}</div>
+      ${dots(m.teamB, 'B', cB)}${dots(m.teamA, 'A', cA)}</div>
     ${foot ? `<div class="lineup-foot">${foot}</div>` : ''}</div>`;
 }
 function renderLineup() {
