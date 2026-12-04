@@ -466,6 +466,61 @@ body.tab-not-home .hero { padding-bottom: 26px; }
 .wr-sum small { font-size: 11px; opacity: .85; text-transform: uppercase; letter-spacing: .05em; }
 .wr-hint { position: absolute; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); left: 0; right: 0; text-align: center; font-size: 12.5px; opacity: .7; z-index: 4; animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .wr-slide, .wr-slide > * { animation: none !important; } }
+/* Campo in Home */
+.home-pitch { background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 14px; margin: 0 0 14px; box-shadow: var(--shadow); }
+.hp-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 0 2px 10px; }
+.hp-head strong { font-family: 'Bricolage Grotesque','DM Sans',sans-serif; font-size: 18px; letter-spacing: -.01em; }
+.hp-head span { font-size: 13px; color: var(--text-muted); text-transform: capitalize; }
+.hp-field { position: relative; width: 100%; aspect-ratio: 400 / 540; border-radius: 16px; overflow: hidden; background: repeating-linear-gradient(180deg, #2f9a57 0, #2f9a57 10%, #29894d 10%, #29894d 20%); box-shadow: inset 0 0 0 1px rgba(0,0,0,.15), inset 0 -30px 60px -30px rgba(0,0,0,.25); }
+.hp-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hp-tag { position: absolute; left: 50%; transform: translateX(-50%); z-index: 3; background: var(--tc); color: #fff; border-radius: 999px; padding: 3px 12px; font-size: 12px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; box-shadow: 0 2px 6px rgba(0,0,0,.3); max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hp-tag.top { top: 2.2%; } .hp-tag.bot { bottom: 2.2%; }
+.hp-score { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; display: flex; align-items: center; gap: 6px; background: rgba(8,16,40,.78); color: #fff; border-radius: 14px; padding: 4px 16px; backdrop-filter: blur(3px); }
+.hp-score b { font-family: 'Bricolage Grotesque','DM Sans',sans-serif; font-size: 30px; line-height: 1.1; }
+.hp-score i { font-style: normal; opacity: .6; font-size: 22px; }
+.hp-score.vs b { font-size: 20px; letter-spacing: .1em; }
+.hp-pl { position: absolute; transform: translate(-50%, -50%); z-index: 4; display: flex; flex-direction: column; align-items: center; gap: 2px; background: none; border: 0; padding: 0; box-shadow: none; cursor: pointer; width: 64px; }
+.hp-av { display: block; width: 30px; height: 30px; overflow: hidden; border-radius: 50%; border: 3px solid var(--tc); box-shadow: 0 3px 8px rgba(0,0,0,.4); line-height: 0; background: var(--tc); }
+.hp-av .avatar { border-radius: 50%; }
+.hp-nm { font-size: 10px; line-height: 1.1; font-weight: 700; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.85); max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hp-pl:hover .hp-av { transform: scale(1.08); } .hp-av { transition: transform .15s; }
+/* Album e figurine */
+.album-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 12px; }
+@media (min-width: 720px) { .album-grid { grid-template-columns: repeat(4, 1fr); } }
+.album-bar { height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+.album-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--pop)); border-radius: 999px; }
+.fig { position: relative; aspect-ratio: 3 / 4; border-radius: 16px; container-type: inline-size; cursor: pointer; touch-action: pan-y; --mx: 50%; --my: 50%; transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .4s cubic-bezier(.2,.8,.2,1); -webkit-tap-highlight-color: transparent; }
+.fig.tilting { transition: transform .06s linear; }
+.fig-in { position: absolute; inset: 0; border-radius: inherit; padding: 5cqw; display: flex; flex-direction: column; background: linear-gradient(160deg, var(--g1), var(--g2) 55%, var(--g3)); color: var(--ink); box-shadow: inset 0 0 0 1.2cqw rgba(255,255,255,.4), inset 0 0 0 2cqw var(--line), 0 12px 26px -12px rgba(0,0,0,.55); overflow: hidden; }
+.fig-top { display: flex; justify-content: space-between; align-items: center; padding: 2cqw 3cqw 0; font-weight: 800; font-size: 7cqw; letter-spacing: .02em; }
+.fig-top b { font-size: 6.4cqw; background: rgba(255,255,255,.35); border-radius: 999px; padding: .6cqw 3cqw; }
+.fig-photo { flex: 1; min-height: 0; margin: 2.5cqw 2cqw 2cqw; border-radius: 7cqw; overflow: hidden; background: radial-gradient(circle at 50% 35%, rgba(255,255,255,.55), rgba(255,255,255,.12)); display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 .8cqw rgba(0,0,0,.12); }
+.fig-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.fig-photo span { font-family: 'Bricolage Grotesque','DM Sans',sans-serif; font-weight: 800; font-size: 30cqw; color: rgba(255,255,255,.95); text-shadow: 0 .6cqw 3cqw rgba(0,0,0,.35); }
+.fig-name { text-align: center; font-family: 'Bricolage Grotesque','DM Sans',sans-serif; font-weight: 800; font-size: 10.5cqw; letter-spacing: -.01em; padding: 0 2cqw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fig-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5cqw; margin: 2cqw 1.5cqw 1cqw; text-align: center; }
+.fig-stats b { display: block; font-size: 8.5cqw; line-height: 1.1; font-family: 'Bricolage Grotesque','DM Sans',sans-serif; }
+.fig-stats small { font-size: 4.2cqw; font-weight: 700; letter-spacing: .05em; opacity: .75; }
+.fig-elo { text-align: center; font-size: 5.2cqw; font-weight: 800; letter-spacing: .1em; opacity: .8; padding-bottom: 1cqw; }
+.fig-foil { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(115deg, transparent 18%, rgba(255,0,140,.55) 34%, rgba(0,230,255,.55) 46%, rgba(255,240,0,.55) 58%, transparent 74%); background-size: 260% 260%; background-position: var(--mx) var(--my); mix-blend-mode: color-dodge; opacity: var(--foil, .15); pointer-events: none; }
+.fig:not(.tilting) .fig-foil { animation: foilIdle 7s ease-in-out infinite alternate; }
+@keyframes foilIdle { from { background-position: 15% 20%; } to { background-position: 85% 80%; } }
+.fig-glare { position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,.6), transparent 42%); mix-blend-mode: overlay; opacity: 0; transition: opacity .3s; pointer-events: none; }
+.fig.tilting .fig-glare { opacity: .9; }
+.fig.tier-bronzo { --foil: .12; } .fig.tier-argento { --foil: .3; } .fig.tier-oro { --foil: .55; } .fig.tier-speciale { --foil: .8; }
+.fig.empty { cursor: default; }
+.fig.empty .fig-in { background: repeating-linear-gradient(45deg, var(--surface-2), var(--surface-2) 10px, var(--surface) 10px, var(--surface) 20px); color: var(--text-muted); box-shadow: inset 0 0 0 2px var(--border); align-items: center; justify-content: center; text-align: center; gap: 3cqw; }
+.fig.empty b { font-size: 22cqw; font-family: 'Bricolage Grotesque','DM Sans',sans-serif; }
+.fig.empty small { font-size: 6cqw; font-weight: 700; padding: 0 6cqw; }
+.figzoom { position: fixed; inset: 0; z-index: 520; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 16px; padding: 24px; background: rgba(6,10,26,.82); backdrop-filter: blur(6px); }
+.figzoom.open { display: flex; animation: fadeIn .22s ease-out; }
+.figzoom .fig { width: min(78vw, 340px); animation: figReveal .6s cubic-bezier(.2,.9,.3,1.1) both; }
+@keyframes figReveal { from { opacity: 0; transform: perspective(700px) rotateY(80deg) scale(.7); } to { opacity: 1; transform: perspective(700px) rotateY(0) scale(1); } }
+.figzoom-act { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.figzoom-act button { background: #fff; color: #111; border: 0; border-radius: 999px; padding: 11px 20px; font-weight: 700; font-size: 14.5px; cursor: pointer; box-shadow: none; }
+.figzoom-act button.alt { background: rgba(255,255,255,.2); color: #fff; }
+@media (prefers-reduced-motion: reduce) { .fig:not(.tilting) .fig-foil, .figzoom .fig, .figzoom.open { animation: none !important; } }
+@media (max-width: 719px) { .bottombar button { padding-left: 0; padding-right: 0; } .bottombar .bb-lbl { font-size: 10.5px; } }
 </style>
 </head>
 <body>
@@ -637,6 +692,13 @@ body.tab-not-home .hero { padding-bottom: 26px; }
       <button class="btn-primary" id="save-match-btn" onclick="saveMatch()">Salva partita</button>
     </div>
     <p class="hint" id="stats-saved-note" style="display:none; color: var(--accent);"></p>
+  </section>
+
+  <section class="card" id="album-section">
+    <h2><span class="step-num">🃏</span>Album di squadra</h2>
+    <div id="album-progress"></div>
+    <div class="album-grid" id="album-grid"></div>
+    <p class="hint" style="margin-top:12px;">Tocca una figurina per vederla da vicino e inclinarla. La rarità dipende dall'Elo: bronzo, argento, oro e speciale per i migliori.</p>
   </section>
 
   <section class="card" id="seasons-section">
@@ -875,6 +937,7 @@ let db = null;
 let dbSaveInFlight = null;
 let dbSaveDirty = false;
 let syncDone = false;
+let homePitchMode = '';
 const LINEUP_KEY = 'squadre-lineup-v1';
 let lineup = (() => { try { return JSON.parse(localStorage.getItem(LINEUP_KEY) || 'null'); } catch (e) { return null; } })();
 const SEASON_KEY = 'squadre-season-v1';
@@ -910,6 +973,7 @@ function schedulePersist() {
 }
 function renderAll() {
   renderSeasons();
+  renderAlbum();
   renderRoster();
   renderWeights();
   renderChecklist();
@@ -1709,7 +1773,7 @@ function computeAggregates(list) {
 
 function renderRankings() {
   const agg = computeAggregates();
-  try { renderSeasons(); } catch (e) { console.error(e); }
+  try { renderSeasons(); renderAlbum(); } catch (e) { console.error(e); }
   const modeSelect = document.getElementById('scorer-ranking-mode');
   const mode = modeSelect ? modeSelect.value : 'combined';
   const base = roster.map(p => ({ id: p.id, name: p.name, goals: agg[p.id]?.goals || 0, assists: agg[p.id]?.assists || 0 }))
@@ -2603,6 +2667,7 @@ async function loadAvatarsFromDb() {
   } catch (e) { console.error('Errore leggendo le foto dei giocatori:', e); }
 }
 function refreshAvatarViews() {
+  try { renderDash(); } catch (e) { console.error(e); }
   const open = new Set(Array.from(document.querySelectorAll('#history-list details.player[open]')).map(d => d.dataset.id));
   renderRankings();
   subscribeOverallPerformance();
@@ -3380,7 +3445,7 @@ function renderDash() {
   let form = null;
   Object.keys(perfStatsCache).forEach(id => { const s2 = perfStatsCache[id]; if (s2.count >= PROVISIONAL_BELOW && (!form || s2.weighted > form.v)) form = { id, v: s2.weighted }; });
   const tiles = [];
-  tiles.push(`<div class="dash-tile wide dash-link" role="button" tabindex="0" onclick="openLastMatch('${last.id}')" onkeydown="if(event.key==='Enter')openLastMatch('${last.id}')" style="--d:0ms"><div class="dash-label">Ultima partita · ${dateStr}</div><div class="dash-big">${dashNum('la', sc.a)} – ${dashNum('lb', sc.b)}</div><div class="dash-vs"><span>${escapeHtml(nm.A)}</span><span>${escapeHtml(nm.B)}</span></div><div class="dash-go">Vedi com'è andata →</div></div>`);
+  if (homePitchMode !== 'last') tiles.push(`<div class="dash-tile wide dash-link" role="button" tabindex="0" onclick="openLastMatch('${last.id}')" onkeydown="if(event.key==='Enter')openLastMatch('${last.id}')" style="--d:0ms"><div class="dash-label">Ultima partita · ${dateStr}</div><div class="dash-big">${dashNum('la', sc.a)} – ${dashNum('lb', sc.b)}</div><div class="dash-vs"><span>${escapeHtml(nm.A)}</span><span>${escapeHtml(nm.B)}</span></div><div class="dash-go">Vedi com'è andata →</div></div>`);
   if (scorer) tiles.push(`<div class="dash-tile" style="--d:70ms"><div class="dash-ico">⚽</div><div class="dash-label">Capocannoniere</div><div class="dash-big">${dashNum('sc', scorer.v)}</div><div class="dash-sub">${escapeHtml(scorer.name)}</div></div>`);
   if (mvp) tiles.push(`<div class="dash-tile" style="--d:140ms"><div class="dash-ico">⭐</div><div class="dash-label">Più MVP</div><div class="dash-big">${dashNum('mv', mvp.v)}</div><div class="dash-sub">${escapeHtml(mvp.name)}</div></div>`);
   if (eloTop) tiles.push(`<div class="dash-tile" style="--d:210ms"><div class="dash-ico">🏆</div><div class="dash-label">In vetta all'Elo</div><div class="dash-big">${dashNum('el', Math.round(eloTop.elo))}</div><div class="dash-sub">${escapeHtml(eloTop.name)}</div></div>`);
@@ -3690,7 +3755,8 @@ function generateSuggestionsFromVotes(matchId) {
 const TABS = [
   ['home', 'Home', '🏠', ['dash-section']],
   ['partita', 'Partita', '⚽', ['roster-section','weights-section','match-section','result-section','pitch-section','sim-section']],
-  ['stat', 'Statistiche', '📊', ['seasons-section','stats-section','rankings-section','elo-section','chem-section','performance-section','suggestions-section']],
+  ['stat', 'Stats', '📊', ['seasons-section','stats-section','rankings-section','elo-section','chem-section','performance-section','suggestions-section']],
+  ['album', 'Album', '🃏', ['album-section']],
   ['storico', 'Storico', '📜', ['history-section']],
   ['vota', 'Vota', '🗳️', ['vote-section']]
 ];
@@ -3806,7 +3872,7 @@ document.addEventListener('DOMContentLoaded', initCollapsible);
 
 function applyVoteOnlyMode() {
   isVoteOnlyMode = true;
-  const visibleIds = ['seasons-section', 'rankings-section', 'elo-section', 'chem-section', 'performance-section', 'history-section', 'vote-section'];
+  const visibleIds = ['album-section', 'seasons-section', 'rankings-section', 'elo-section', 'chem-section', 'performance-section', 'history-section', 'vote-section'];
   document.querySelectorAll('section.card').forEach(sec => {
     if (!visibleIds.includes(sec.id)) sec.style.display = 'none';
   });
@@ -4222,14 +4288,51 @@ function lineupMatch() {
   const m = matches.find(x => x.id === lineup.matchId);
   return (m && !matchHasResult(m)) ? m : null;
 }
+function lastPlayedMatch() {
+  const played = matches.filter(matchHasResult).sort((x, y) => new Date(y.date) - new Date(x.date));
+  return played[0] || null;
+}
+function pitchSvgHome() {
+  return `<svg class="hp-lines" viewBox="0 0 400 540" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="rgba(255,255,255,.85)" stroke-width="2" vector-effect="non-scaling-stroke">
+    <rect x="10" y="10" width="380" height="520" rx="4"/><line x1="10" y1="270" x2="390" y2="270"/><circle cx="200" cy="270" r="42"/>
+    <rect x="110" y="10" width="180" height="62"/><rect x="160" y="10" width="80" height="24"/>
+    <rect x="110" y="468" width="180" height="62"/><rect x="160" y="506" width="80" height="24"/></g><circle cx="200" cy="270" r="3" fill="rgba(255,255,255,.9)"/></svg>`;
+}
+function homePitchHtml(m, mode) {
+  const nm = m.teamNames || { A: 'Squadra A', B: 'Squadra B' }, col = m.teamColors || {};
+  const cA = col.A || (teamMeta.colors && teamMeta.colors.A) || '#e11d48', cB = col.B || (teamMeta.colors && teamMeta.colors.B) || '#1d4ed8';
+  const dots = (list, team, color) => {
+    const detailed = (list || []).some(p => p.roleKey in DETAILED_ROW_MAP);
+    const laid = layoutTeam(list || [], detailed).map(p => ({ p, c: pitchCoords(p, team) }));
+    const ys = [...new Set(laid.map(o => Math.round(o.c.y)))].sort((a, b) => a - b), n = ys.length;
+    return laid.map(({ p, c }) => {
+      const x = c.x, i = ys.indexOf(Math.round(c.y));
+      const frac = n === 1 ? .5 : .1 + (team === 'A' ? (n - 1 - i) : i) * (.8 / (n - 1));
+      const y = team === 'A' ? 600 - frac * 300 : frac * 300;
+      const left = (x / 400 * 100).toFixed(1), top = ((y / 600 * 440 + 50) / 540 * 100).toFixed(1);
+      return `<button type="button" class="hp-pl" style="left:${left}%;top:${top}%;--tc:${escapeHtml(color)}" onclick="openPlayer('${p.id}')"><span class="hp-av">${avatarHtml(p.id, 24)}</span><span class="hp-nm">${escapeHtml(p.name)}</span></button>`;
+    }).join('');
+  };
+  const sc = mode === 'last' ? pmScore(m) : null;
+  const center = sc ? `<div class="hp-score"><b>${sc.a}</b><i>–</i><b>${sc.b}</b></div>` : '<div class="hp-score vs"><b>VS</b></div>';
+  const head = mode === 'last' ? 'Ultima partita' : '📋 Prossima partita';
+  const foot = mode === 'last'
+    ? `<button type="button" class="btn-ghost" style="padding:7px 14px;font-size:13px;" onclick="openLastMatch('${m.id}')">Vedi com'è andata →</button>`
+    : (isVoteOnlyMode ? '' : '<button type="button" class="btn-ghost" style="padding:7px 14px;font-size:13px;" onclick="unpublishLineup()">Ritira formazioni</button>');
+  return `<div class="home-pitch"><div class="hp-head"><strong>${head}</strong><span>${escapeHtml(fmtMatchDate(m.date))}</span></div>
+    <div class="hp-field">${pitchSvgHome()}
+      <div class="hp-tag top" style="--tc:${escapeHtml(cB)}">${escapeHtml(nm.B)}</div><div class="hp-tag bot" style="--tc:${escapeHtml(cA)}">${escapeHtml(nm.A)}</div>
+      ${center}${dots(m.teamB, 'B', cB)}${dots(m.teamA, 'A', cA)}</div>
+    ${foot ? `<div class="lineup-foot">${foot}</div>` : ''}</div>`;
+}
 function renderLineup() {
   const box = document.getElementById('lineup-card');
   if (!box) return;
-  const m = lineupMatch();
-  if (!m) { box.innerHTML = ''; return; }
-  const nm = m.teamNames || { A: 'Squadra A', B: 'Squadra B' }, col = m.teamColors || {};
-  const team = (k, list) => `<div class="lt" style="--tc:${escapeHtml(col[k] || 'var(--accent)')}"><h4>${escapeHtml(nm[k])}</h4>${(list || []).map(p => pnameHtml(p.id, p.name, 24)).join('')}</div>`;
-  box.innerHTML = `<div class="lineup"><div class="lineup-head"><strong>📋 Prossima partita</strong><span>${escapeHtml(fmtMatchDate(m.date))}</span></div><div class="lineup-teams">${team('A', m.teamA)}${team('B', m.teamB)}</div>${isVoteOnlyMode ? '' : '<div class="lineup-foot"><button type="button" class="btn-ghost" style="padding:6px 12px;font-size:13px;" onclick="unpublishLineup()">Ritira formazioni</button></div>'}</div>`;
+  const next = lineupMatch();
+  if (next) { homePitchMode = 'next'; box.innerHTML = homePitchHtml(next, 'next'); return; }
+  const last = lastPlayedMatch();
+  if (last) { homePitchMode = 'last'; box.innerHTML = homePitchHtml(last, 'last'); return; }
+  homePitchMode = ''; box.innerHTML = '';
 }
 function publishLineup(id, askAgain) {
   const m = matches.find(x => x.id === id);
@@ -4380,6 +4483,89 @@ async function wrShare() {
   } catch (e) { console.error(e); toast('Non sono riuscito a creare l\'immagine', 'err'); }
 }
 
+
+// ---- Album di figurine ----
+const FIG_TIERS = {
+  bronzo:   { g: ['#7a4a21', '#c98a4b', '#e9bd8a'], ink: '#2b1706', line: 'rgba(43,23,6,.35)', label: 'Bronzo' },
+  argento:  { g: ['#7e8797', '#cfd6e1', '#f1f4f9'], ink: '#101a33', line: 'rgba(16,26,51,.3)', label: 'Argento' },
+  oro:      { g: ['#a87405', '#f0c23a', '#ffeaa0'], ink: '#2a1d00', line: 'rgba(42,29,0,.35)', label: 'Oro' },
+  speciale: { g: ['#071026', '#14338f', '#2a5bd6'], ink: '#ffffff', line: 'rgba(245,179,1,.75)', label: 'Speciale' }
+};
+function figData() {
+  const elo = eloCalc(matches);
+  const eloMap = {}; elo.forEach(e => { eloMap[e.id] = e; });
+  const top = elo.filter(e => e.games >= ELO_PROVISIONAL)[0];
+  const agg = computeAggregates(matches);
+  const maxMvp = Math.max(0, ...Object.keys(agg).map(id => agg[id].mvp));
+  return roster.map((r, i) => {
+    const e = eloMap[r.id], st = playerStatsFor(r.id);
+    if (!e || !st.games) return { id: r.id, num: i + 1, name: r.name, empty: true };
+    let tier = e.elo >= 1030 ? 'oro' : e.elo >= 1000 ? 'argento' : 'bronzo';
+    if ((top && top.id === r.id) || (maxMvp >= 2 && agg[r.id] && agg[r.id].mvp === maxMvp)) tier = 'speciale';
+    return { id: r.id, num: i + 1, name: r.name, pos: CARD_POS[r.role || DEFAULT_ROLE] || 'CC', elo: Math.round(e.elo), tier, games: st.games, goals: st.goals, assists: st.assists, mvp: st.mvp };
+  });
+}
+function figHtml(d) {
+  const num = '#' + String(d.num).padStart(2, '0');
+  if (d.empty) return `<div class="fig empty" aria-label="Figurina ${escapeHtml(d.name)} non ancora ottenuta"><div class="fig-in"><b>${num}</b><small>${escapeHtml(d.name)}<br>Gioca la prima partita per ottenerla</small></div></div>`;
+  const T = FIG_TIERS[d.tier], src = avatarSrc(d.id);
+  const photo = src ? `<img src="${src}" alt="">` : `<span>${escapeHtml(d.name.trim().slice(0, 2).toUpperCase())}</span>`;
+  return `<div class="fig tier-${d.tier}" data-id="${d.id}" style="--g1:${T.g[0]};--g2:${T.g[1]};--g3:${T.g[2]};--ink:${T.ink};--line:${T.line}" role="button" tabindex="0" aria-label="Figurina ${escapeHtml(d.name)}, ${T.label}">
+    <div class="fig-in"><div class="fig-top"><span>${num}</span><b>${d.pos}</b></div><div class="fig-photo">${photo}</div>
+    <div class="fig-name">${escapeHtml(d.name)}</div>
+    <div class="fig-stats"><div><b>${d.games}</b><small>PRES</small></div><div><b>${d.goals}</b><small>GOL</small></div><div><b>${d.assists}</b><small>ASS</small></div><div><b>${d.mvp}</b><small>MVP</small></div></div>
+    <div class="fig-elo">ELO ${d.elo} · ${T.label.toUpperCase()}</div></div><div class="fig-foil"></div><div class="fig-glare"></div></div>`;
+}
+function renderAlbum() {
+  const grid = document.getElementById('album-grid');
+  if (!grid) return;
+  const data = figData();
+  const got = data.filter(d => !d.empty).length;
+  document.getElementById('album-progress').innerHTML = `<div style="font-size:14px;"><strong>${got}</strong> figurine su <strong>${data.length}</strong> ottenute</div><div class="album-bar"><i style="width:${data.length ? Math.round(100 * got / data.length) : 0}%"></i></div>`;
+  grid.innerHTML = data.length ? data.map(figHtml).join('') : '<p class="empty-note">Aggiungi i giocatori alla rosa per riempire l\'album.</p>';
+}
+let figZoomOpen = false, lastTilt = null;
+function openFigZoom(id) {
+  const d = figData().find(x => x.id === id);
+  if (!d || d.empty) return;
+  const z = document.getElementById('fig-zoom');
+  z.innerHTML = figHtml(d) + `<div class="figzoom-act"><button type="button" onclick="closeFigZoom(); openPlayer('${id}')">Scheda giocatore</button><button type="button" class="alt" onclick="closeFigZoom()">Chiudi</button></div>`;
+  z.classList.add('open'); figZoomOpen = true; document.body.style.overflow = 'hidden';
+  try { if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function' && !localStorage.getItem('squadre-motion-v1')) { DeviceOrientationEvent.requestPermission().then(r => { if (r === 'granted') localStorage.setItem('squadre-motion-v1', '1'); }).catch(() => {}); } } catch (e) {}
+}
+function closeFigZoom() { const z = document.getElementById('fig-zoom'); z.classList.remove('open'); z.innerHTML = ''; figZoomOpen = false; document.body.style.overflow = ''; }
+function figTilt(f, px, py, on) {
+  f.classList.toggle('tilting', on);
+  f.style.setProperty('--mx', (px * 100).toFixed(1) + '%'); f.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+  f.style.setProperty('--rx', on ? ((0.5 - py) * 26).toFixed(1) + 'deg' : '0deg');
+  f.style.setProperty('--ry', on ? ((px - 0.5) * 26).toFixed(1) + 'deg' : '0deg');
+}
+document.addEventListener('pointermove', e => {
+  const f = e.target.closest && e.target.closest('.fig:not(.empty)');
+  if (lastTilt && lastTilt !== f) { figTilt(lastTilt, 0.5, 0.5, false); lastTilt = null; }
+  if (!f) return;
+  const r = f.getBoundingClientRect();
+  figTilt(f, Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)), true);
+  lastTilt = f;
+});
+['pointerup', 'pointercancel'].forEach(ev => document.addEventListener(ev, () => { if (lastTilt) { const f = lastTilt; lastTilt = null; setTimeout(() => figTilt(f, 0.5, 0.5, false), 350); } }));
+document.addEventListener('click', e => {
+  const f = e.target.closest && e.target.closest('#album-grid .fig:not(.empty)');
+  if (f) openFigZoom(f.dataset.id);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && figZoomOpen) closeFigZoom();
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('#album-grid .fig:not(.empty)')) { e.preventDefault(); openFigZoom(e.target.dataset.id); }
+});
+window.addEventListener('deviceorientation', e => {
+  if (!figZoomOpen || e.gamma == null) return;
+  const f = document.querySelector('#fig-zoom .fig');
+  if (!f || f.classList.contains('tilting')) return;
+  const px = Math.min(1, Math.max(0, 0.5 + e.gamma / 60)), py = Math.min(1, Math.max(0, 0.5 + ((e.beta || 45) - 45) / 60));
+  f.style.setProperty('--mx', (px * 100).toFixed(1) + '%'); f.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+  f.style.setProperty('--rx', ((0.5 - py) * 26).toFixed(1) + 'deg'); f.style.setProperty('--ry', ((px - 0.5) * 26).toFixed(1) + 'deg');
+});
+
 // ---- Temi ----
 const THEMES = [
   ['auto', 'Automatico', 'linear-gradient(135deg,#f3f5fa 50%,#101830 50%)'],
@@ -4490,6 +4676,7 @@ initSync().finally(() => {
   updateVoteModeNote();
 });
 </script>
+<div id="fig-zoom" class="figzoom" onclick="if (event.target === this) closeFigZoom()"></div>
 <div id="wrapped-modal" class="wr" role="dialog" aria-modal="true" aria-label="Wrapped di stagione"></div>
 <div id="player-modal" class="pmodal" hidden onclick="if (event.target === this) closePlayer()">
   <div class="pmodal-box" role="dialog" aria-modal="true" aria-label="Scheda giocatore" id="player-modal-box"></div>
