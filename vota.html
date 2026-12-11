@@ -626,6 +626,11 @@ body.tab-not-home .hero { padding-bottom: 26px; }
         <option value="custom">Personalizzato</option>
       </select>
       <input type="number" id="custom-size" min="2" max="15" value="8" style="display:none; width:70px;" onchange="renderChecklist()">
+      <label for="match-uneven" style="white-space:nowrap;">Squadre:</label>
+      <select id="match-uneven" onchange="renderChecklist()">
+        <option value="0" selected>con lo stesso numero</option>
+        <option value="1">una con 1 giocatore in meno (es. 5 vs 4)</option>
+      </select>
     </div>
     <div class="checklist" id="checklist"></div>
     <div class="counter" id="counter"></div>
@@ -1241,11 +1246,12 @@ function updateSubWeight(macroKey, subId, value) {
 
 function requiredTotal() {
   const mode = document.getElementById('match-mode').value;
+  const un = parseInt((document.getElementById('match-uneven') || {}).value, 10) || 0;
   if (mode === 'custom') {
     const n = parseInt(document.getElementById('custom-size').value, 10) || 0;
-    return n * 2;
+    return n * 2 - un;
   }
-  return parseInt(mode, 10) * 2;
+  return parseInt(mode, 10) * 2 - un;
 }
 function onModeChange() {
   const mode = document.getElementById('match-mode').value;
@@ -1352,32 +1358,24 @@ function buildTeams() {
 }
 
 function optimizeSwaps(teamA, teamB) {
-  let improved = true;
-  let iterations = 0;
+  // obiettivo: azzerare lo squilibrio  |0,45·(media A − media B) + k·ln(nA/nB)|  (con squadre pari resta la differenza delle medie)
+  const sz = sizeLogit(teamA.length, teamB.length);
+  const gap = (sA, sB) => Math.abs(0.45 * (sA / teamA.length - sB / teamB.length) + sz);
+  let improved = true, iterations = 0;
   while (improved && iterations < 300) {
-    improved = false;
-    iterations++;
+    improved = false; iterations++;
     const sumA = teamA.reduce((s, p) => s + p.score, 0);
     const sumB = teamB.reduce((s, p) => s + p.score, 0);
-    const diff = sumA - sumB;
-    let bestDelta = 1e-9;
-    let bestPair = null;
+    const cur = gap(sumA, sumB);
+    let bestDelta = 1e-9, bestPair = null;
     for (let i = 0; i < teamA.length; i++) {
       for (let j = 0; j < teamB.length; j++) {
         if (teamA[i].roleKey !== teamB[j].roleKey) continue;
-        const a = teamA[i].score, b = teamB[j].score;
-        const newDiff = diff - 2 * (a - b);
-        const delta = Math.abs(diff) - Math.abs(newDiff);
-        if (delta > bestDelta) { bestDelta = delta; bestPair = [i, j]; }
+        const d = cur - gap(sumA - teamA[i].score + teamB[j].score, sumB - teamB[j].score + teamA[i].score);
+        if (d > bestDelta) { bestDelta = d; bestPair = [i, j]; }
       }
     }
-    if (bestPair) {
-      const [i, j] = bestPair;
-      const tmp = teamA[i];
-      teamA[i] = teamB[j];
-      teamB[j] = tmp;
-      improved = true;
-    }
+    if (bestPair) { const [i, j] = bestPair; const t = teamA[i]; teamA[i] = teamB[j]; teamB[j] = t; improved = true; }
   }
 }
 
@@ -3014,8 +3012,8 @@ function simHistory() {
   });
   return { mu: played >= 2 ? totGoals / played : 8, st, played };
 }
-function simProbs(sA, sB, mu) {
-  const share = 1 / (1 + Math.exp(-0.45 * (sA - sB)));
+function simProbs(sA, sB, mu, nA, nB) {
+  const share = 1 / (1 + Math.exp(-(0.45 * (sA - sB) + sizeLogit(nA, nB))));
   const muA = mu * share, muB = mu * (1 - share), N = 22;
   const pmf = lam => { const r = [Math.exp(-lam)]; for (let k = 1; k <= N; k++) r.push(r[k - 1] * lam / k); return r; };
   const PA = pmf(muA), PB = pmf(muB);
@@ -3076,7 +3074,7 @@ function simPlayOne() {
   const box = document.getElementById('sim-match');
   if (!box || !A.length || !B.length) return;
   const h = simHistory();
-  const pr = simProbs(simStrength(A), simStrength(B), h.mu);
+  const pr = simProbs(simStrength(A), simStrength(B), h.mu, A.length, B.length);
   const gA = simPoisson(pr.muA), gB = simPoisson(pr.muB);
   const rate = id => { const o = h.st[id] || { games: 0, goals: 0 }; return (o.goals + 0.35) / (o.games + 1); };
   const nm = id => (roster.find(p => p.id === id) || {}).name || '—';
@@ -3109,7 +3107,7 @@ function renderSim() {
   if (!A.length || !B.length) { out.innerHTML = '<p class="empty-note">Metti almeno un giocatore per squadra per vedere le probabilità.</p>'; return; }
   const h = simHistory();
   const sA = simStrength(A), sB = simStrength(B);
-  const pr = simProbs(sA, sB, h.mu);
+  const pr = simProbs(sA, sB, h.mu, A.length, B.length);
   const nA = escapeHtml(teamMeta.names.A), nB = escapeHtml(teamMeta.names.B);
   const pc = q => Math.round(q * 100);
   const diff = Math.abs(pr.pA - pr.pB);
@@ -3122,13 +3120,13 @@ function renderSim() {
   A.forEach(a => B.forEach(b => {
     const ta = totalScore(roster.find(p => p.id === a)), tb = totalScore(roster.find(p => p.id === b));
     const nsA = (sumA - ta + tb) / A.length, nsB = (sumB - tb + ta) / B.length;
-    const q = simProbs(nsA, nsB, h.mu);
+    const q = simProbs(nsA, nsB, h.mu, A.length, B.length);
     swaps.push({ a, b, q, gap: Math.abs(q.pA - q.pB) });
   }));
   swaps.sort((u, v) => u.gap - v.gap);
   const better = swaps.filter(x => x.gap < diff - 0.005).slice(0, 3);
   const nm = id => escapeHtml((roster.find(p => p.id === id) || {}).name || '—');
-  const sizeNote = A.length !== B.length ? `<p class="hint" style="color:var(--danger);">Attenzione: ${A.length} contro ${B.length} giocatori. Il modello confronta la forza media delle squadre e non tiene conto del numero in più.</p>` : '';
+  const sizeNote = A.length !== B.length ? `<p class="hint" style="color:var(--danger);">Attenzione: ${A.length} contro ${B.length} giocatori. Il modello tiene conto dell'uomo in più (vantaggio per la squadra più numerosa) oltre alla forza media.</p>` : '';
   out.innerHTML = `
     <div class="sim-title" style="margin-top:6px;">${label}</div>
     <div class="sim-bar">
@@ -3154,6 +3152,10 @@ function renderSim() {
 }
 // ---- Elo, chimica di coppia e rivalità: tutto calcolato dalle partite salvate ----
 const ELO_START = 1000, ELO_K = 32, ELO_PROVISIONAL = 3;
+// Uomo in più: la squadra più numerosa ha un vantaggio  k·ln(nA/nB)  sul "logit" della vittoria.
+// In punti Elo:  400/ln(10) ≈ 173,7 punti per unità di logit  (5 contro 4 → ≈ 116 punti).
+const SIZE_K = 3, ELO_PER_LOGIT = 400 / Math.LN10;
+function sizeLogit(nA, nB) { return nA > 0 && nB > 0 ? SIZE_K * Math.log(nA / nB) : 0; }
 let perfStatsCache = {};
 function eloCalc(list) {
   const R = {}, games = {}, last = {};
@@ -3163,7 +3165,7 @@ function eloCalc(list) {
     const sc = pmScore(m);
     const r = id => (id in R ? R[id] : ELO_START);
     const mean = L => L.reduce((t, p) => t + r(p.id), 0) / L.length;
-    const E = 1 / (1 + Math.pow(10, (mean(B) - mean(A)) / 400));
+    const E = 1 / (1 + Math.pow(10, (mean(B) - mean(A) - sizeLogit(A.length, B.length) * ELO_PER_LOGIT) / 400));
     const S = sc.a > sc.b ? 1 : sc.a < sc.b ? 0 : 0.5;
     const gd = Math.abs(sc.a - sc.b);
     const G = gd <= 1 ? 1 : gd === 2 ? 1.5 : (11 + gd) / 8;
@@ -3320,7 +3322,7 @@ function eloHistory() {
     const sc = pmScore(m);
     const r = id => (id in R ? R[id] : ELO_START);
     const mean = L => L.reduce((t, p) => t + r(p.id), 0) / L.length;
-    const E = 1 / (1 + Math.pow(10, (mean(B) - mean(A)) / 400));
+    const E = 1 / (1 + Math.pow(10, (mean(B) - mean(A) - sizeLogit(A.length, B.length) * ELO_PER_LOGIT) / 400));
     const S = sc.a > sc.b ? 1 : sc.a < sc.b ? 0 : 0.5;
     const gd = Math.abs(sc.a - sc.b);
     const G = gd <= 1 ? 1 : gd === 2 ? 1.5 : (11 + gd) / 8;
