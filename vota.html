@@ -485,42 +485,66 @@ body.tab-not-home .hero { padding-bottom: 26px; }
 .hp-nm { font-size: 10px; line-height: 1.1; font-weight: 700; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.85); max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hp-pl:hover .hp-av { transform: scale(1.08); } .hp-av { transition: transform .15s; }
 /* Album e figurine */
-.album-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 12px; }
-@media (min-width: 720px) { .album-grid { grid-template-columns: repeat(4, 1fr); } }
+.album-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; margin-top: 12px; }
 .album-bar { height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-top: 8px; }
 .album-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--pop)); border-radius: 999px; }
-.fig { position: relative; aspect-ratio: 3 / 4; border-radius: 16px; container-type: inline-size; cursor: pointer; touch-action: pan-y; --mx: 50%; --my: 50%; transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .4s cubic-bezier(.2,.8,.2,1); -webkit-tap-highlight-color: transparent; }
+.alb-sub { font-family: 'Bricolage Grotesque','DM Sans',sans-serif; font-weight: 800; font-size: 17px; margin: 20px 0 2px; display: flex; align-items: center; gap: 8px; }
+.alb-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.alb-chip { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: none; }
+.alb-chip.on { background: var(--hero-b, #1d4ed8); color: #fff; border-color: transparent; }
+/* premi */
+.awards { display: flex; gap: 12px; margin: 10px -4px 0; padding: 2px 4px 8px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+.award { flex: 0 0 min(78%, 270px); scroll-snap-align: start; background: var(--surface-2); border: 1px solid var(--border); border-radius: 18px; padding: 14px; position: relative; overflow: hidden; }
+.award::after { content: attr(data-ic); position: absolute; right: -6px; top: -10px; font-size: 74px; opacity: .1; transform: rotate(12deg); pointer-events: none; }
+.award h4 { margin: 0; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); font-weight: 800; }
+.award p.aw-d { margin: 2px 0 10px; font-size: 12.5px; color: var(--text-muted); }
+.aw-win { display: flex; align-items: center; gap: 12px; cursor: pointer; background: none; border: 0; padding: 0; width: 100%; text-align: left; box-shadow: none; color: inherit; }
+.aw-win .avatar { border-radius: 50%; }
+.aw-win b { display: block; font-family: 'Bricolage Grotesque','DM Sans',sans-serif; font-size: 20px; line-height: 1.1; }
+.aw-win span.v { font-size: 22px; font-weight: 800; color: var(--accent); }
+.aw-win small { color: var(--text-muted); font-size: 12px; }
+.aw-ring { border-radius: 50%; padding: 3px; background: conic-gradient(#f5b301, #fff2b0, #f5b301, #b07a00, #f5b301); line-height: 0; flex: none; }
+.aw-ring .avatar { border: 2px solid var(--surface-2); }
+.aw-run { display: flex; flex-direction: column; gap: 3px; margin-top: 10px; font-size: 13px; }
+.aw-run div { display: flex; justify-content: space-between; gap: 8px; color: var(--text-secondary, var(--text)); }
+.aw-run div span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* figurina */
+.fig { position: relative; aspect-ratio: 5 / 7; border-radius: 12px; container-type: inline-size; cursor: pointer; touch-action: pan-y; --mx: 50%; --my: 50%; transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .4s cubic-bezier(.2,.8,.2,1); -webkit-tap-highlight-color: transparent; }
 .fig.tilting { transition: transform .06s linear; }
-.fig-in { position: absolute; inset: 0; border-radius: inherit; padding: 5cqw; display: flex; flex-direction: column; background: linear-gradient(160deg, var(--g1), var(--g2) 55%, var(--g3)); color: var(--ink); box-shadow: inset 0 0 0 1.2cqw rgba(255,255,255,.4), inset 0 0 0 2cqw var(--line), 0 6px 12px -8px rgba(0,0,0,.5); overflow: hidden; }
-.fig-top { display: flex; justify-content: space-between; align-items: center; padding: 2cqw 3cqw 0; font-weight: 800; font-size: 7cqw; letter-spacing: .02em; }
-.fig-top b { font-size: 6.4cqw; background: rgba(255,255,255,.35); border-radius: 999px; padding: .6cqw 3cqw; }
-.fig-photo { flex: 1; min-height: 0; margin: 2.5cqw 2cqw 2cqw; border-radius: 7cqw; overflow: hidden; background: radial-gradient(circle at 50% 35%, rgba(255,255,255,.55), rgba(255,255,255,.12)); display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 .8cqw rgba(0,0,0,.12); }
-.fig-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.fig-photo span { font-family: 'Bricolage Grotesque','DM Sans',sans-serif; font-weight: 800; font-size: 30cqw; color: rgba(255,255,255,.95); text-shadow: 0 .6cqw 3cqw rgba(0,0,0,.35); }
-.fig-name { text-align: center; font-family: 'Bricolage Grotesque','DM Sans',sans-serif; font-weight: 800; font-size: 10.5cqw; letter-spacing: -.01em; padding: 0 2cqw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.fig-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5cqw; margin: 2cqw 1.5cqw 1cqw; text-align: center; }
-.fig-stats b { display: block; font-size: 8.5cqw; line-height: 1.1; font-family: 'Bricolage Grotesque','DM Sans',sans-serif; }
-.fig-stats small { font-size: 4.2cqw; font-weight: 700; letter-spacing: .05em; opacity: .75; }
-.fig-elo { text-align: center; font-size: 5.2cqw; font-weight: 800; letter-spacing: .1em; opacity: .8; padding-bottom: 1cqw; }
-.fig-foil { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(115deg, transparent 18%, rgba(255,0,140,.55) 34%, rgba(0,230,255,.55) 46%, rgba(255,240,0,.55) 58%, transparent 74%); background-size: 260% 260%; background-position: var(--mx) var(--my); opacity: calc(var(--foil, .15) * .55); pointer-events: none; }
+.fig-in { position: absolute; inset: 0; border-radius: inherit; display: flex; flex-direction: column; background: linear-gradient(165deg, var(--g1), var(--g2) 60%, var(--g3)); color: var(--ink); padding: 3.2cqw; box-shadow: 0 5px 10px -6px rgba(0,0,0,.55); overflow: hidden; }
+.fig-in::before { content: ''; position: absolute; inset: 1.6cqw; border-radius: 9cqw; border: .9cqw solid var(--line); pointer-events: none; z-index: 3; }
+.fig-photo { position: relative; flex: 1 1 0; min-height: 0; border-radius: 8cqw 8cqw 2cqw 2cqw; overflow: hidden; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 30%, rgba(255,255,255,.5), rgba(0,0,0,.18)), repeating-linear-gradient(135deg, rgba(255,255,255,.14) 0 4cqw, rgba(255,255,255,0) 4cqw 8cqw), var(--g2); }
+.fig-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.fig-photo > span { font-family: 'Bricolage Grotesque','DM Sans',sans-serif; font-weight: 800; font-size: 34cqw; color: rgba(255,255,255,.92); text-shadow: 0 1cqw 3cqw rgba(0,0,0,.45); }
+.fig-num { position: absolute; left: 3cqw; top: 2.4cqw; font-weight: 800; font-size: 9cqw; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6); z-index: 2; }
+.fig-pos { position: absolute; right: 3cqw; top: 3cqw; font-weight: 800; font-size: 8cqw; background: rgba(0,0,0,.55); color: #fff; border-radius: 999px; padding: .4cqw 3cqw; z-index: 2; }
+.fig-banner { margin: -7cqw 0 0; position: relative; z-index: 2; background: linear-gradient(180deg, rgba(8,14,34,.92), rgba(8,14,34,.98)); color: #fff; text-align: center; border-radius: 2.5cqw; padding: 1.6cqw 2cqw 1.8cqw; border-top: .8cqw solid var(--g3); }
+.fig-name { font-family: 'Bricolage Grotesque','DM Sans',sans-serif; font-weight: 800; font-size: 12cqw; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.15; }
+.fig-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1cqw; margin-top: .6cqw; }
+.fig-stats b { display: block; font-size: 10cqw; line-height: 1.1; font-family: 'Bricolage Grotesque','DM Sans',sans-serif; color: var(--g3); }
+.fig-stats small { font-size: 5cqw; font-weight: 700; letter-spacing: .04em; opacity: .75; }
+.fig-elo { margin-top: 1.4cqw; text-align: center; font-size: 6cqw; font-weight: 800; letter-spacing: .08em; color: var(--ink); opacity: .85; text-transform: uppercase; }
+.fig-foil { position: absolute; inset: 0; border-radius: inherit; z-index: 4; background: linear-gradient(115deg, transparent 20%, rgba(255,0,140,.5) 36%, rgba(0,230,255,.5) 48%, rgba(255,240,0,.5) 60%, transparent 76%); background-size: 260% 260%; background-position: var(--mx) var(--my); opacity: calc(var(--foil, .15) * .5); pointer-events: none; }
 .figzoom .fig-foil { mix-blend-mode: color-dodge; opacity: var(--foil, .15); }
 .figzoom .fig:not(.tilting) .fig-foil { animation: foilIdle 7s ease-in-out infinite alternate; }
 @keyframes foilIdle { from { background-position: 15% 20%; } to { background-position: 85% 80%; } }
-.fig-glare { position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,.45), transparent 42%); opacity: 0; transition: opacity .3s; pointer-events: none; }
+.fig-glare { position: absolute; inset: 0; border-radius: inherit; z-index: 5; background: radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,.45), transparent 42%); opacity: 0; transition: opacity .3s; pointer-events: none; }
 .fig.tilting .fig-glare { opacity: .9; }
-.fig.tier-bronzo { --foil: .12; } .fig.tier-argento { --foil: .3; } .fig.tier-oro { --foil: .55; } .fig.tier-speciale { --foil: .8; }
+.fig.tier-bronzo { --foil: .1; } .fig.tier-argento { --foil: .25; } .fig.tier-oro { --foil: .5; } .fig.tier-speciale { --foil: .8; }
+.fig.tier-speciale .fig-in { box-shadow: 0 0 0 .8cqw #f5b301, 0 6px 14px -6px rgba(245,179,1,.6); }
 .fig.empty { cursor: default; }
-.fig.empty .fig-in { background: repeating-linear-gradient(45deg, var(--surface-2), var(--surface-2) 10px, var(--surface) 10px, var(--surface) 20px); color: var(--text-muted); box-shadow: inset 0 0 0 2px var(--border); align-items: center; justify-content: center; text-align: center; gap: 3cqw; }
-.fig.empty b { font-size: 22cqw; font-family: 'Bricolage Grotesque','DM Sans',sans-serif; }
-.fig.empty small { font-size: 6cqw; font-weight: 700; padding: 0 6cqw; }
+.fig.empty .fig-in { background: repeating-linear-gradient(45deg, var(--surface-2), var(--surface-2) 8px, var(--surface) 8px, var(--surface) 16px); color: var(--text-muted); box-shadow: inset 0 0 0 2px var(--border); align-items: center; justify-content: center; text-align: center; gap: 2cqw; }
+.fig.empty .fig-in::before { display: none; }
+.fig.empty b { font-size: 24cqw; font-family: 'Bricolage Grotesque','DM Sans',sans-serif; }
+.fig.empty small { font-size: 8cqw; font-weight: 700; padding: 0 5cqw; line-height: 1.2; }
 .figzoom { position: fixed; inset: 0; z-index: 520; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 16px; padding: 24px; background: rgba(6,10,26,.9); }
 .figzoom.open { display: flex; animation: fadeIn .22s ease-out; }
-.figzoom .fig { width: min(78vw, 340px); animation: figReveal .6s cubic-bezier(.2,.9,.3,1.1) both; }
+.figzoom .fig { width: min(74vw, 320px); animation: figReveal .6s cubic-bezier(.2,.9,.3,1.1) both; }
 @keyframes figReveal { from { opacity: 0; transform: perspective(700px) rotateY(80deg) scale(.7); } to { opacity: 1; transform: perspective(700px) rotateY(0) scale(1); } }
 .figzoom-act { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .figzoom-act button { background: #fff; color: #111; border: 0; border-radius: 999px; padding: 11px 20px; font-weight: 700; font-size: 14.5px; cursor: pointer; box-shadow: none; }
 .figzoom-act button.alt { background: rgba(255,255,255,.2); color: #fff; }
-@media (prefers-reduced-motion: reduce) { .fig:not(.tilting) .fig-foil, .figzoom .fig, .figzoom.open { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .figzoom .fig:not(.tilting) .fig-foil, .figzoom .fig, .figzoom.open { animation: none !important; } }
 @media (max-width: 719px) { .bottombar button { padding-left: 0; padding-right: 0; } .bottombar .bb-lbl { font-size: 10.5px; } }
 </style>
 </head>
@@ -703,6 +727,11 @@ body.tab-not-home .hero { padding-bottom: 26px; }
   <section class="card" id="album-section">
     <h2><span class="step-num">🃏</span>Album di squadra</h2>
     <div id="album-progress"></div>
+    <div class="alb-sub">🏆 I premi dell'album</div>
+    <p class="hint" style="margin:0;">Scorri di lato per vedere tutti i premi. Tocca il vincitore per aprire la sua figurina. Chi non raggiunge le partite minime non compare.</p>
+    <div class="awards" id="album-awards"></div>
+    <div class="alb-sub">🃏 Le figurine</div>
+    <div class="alb-chips" id="album-filter"></div>
     <div class="album-grid" id="album-grid"></div>
     <p class="hint" style="margin-top:12px;">Tocca una figurina per vederla da vicino e inclinarla. La rarità dipende dall'Elo: bronzo, argento, oro e speciale per i migliori.</p>
   </section>
@@ -3497,6 +3526,7 @@ function renderOverallPerformance(totals) {
   perfStatsCache = stats;
   renderElo();
   renderDash();
+  try { renderAlbum(); } catch (e) { console.error(e); }
   const rows = roster.map(p => {
     const s = stats[p.id];
     if (!s) return null;
@@ -4489,9 +4519,9 @@ async function wrShare() {
 
 // ---- Album di figurine ----
 const FIG_TIERS = {
-  bronzo:   { g: ['#7a4a21', '#c98a4b', '#e9bd8a'], ink: '#2b1706', line: 'rgba(43,23,6,.35)', label: 'Bronzo' },
-  argento:  { g: ['#7e8797', '#cfd6e1', '#f1f4f9'], ink: '#101a33', line: 'rgba(16,26,51,.3)', label: 'Argento' },
-  oro:      { g: ['#a87405', '#f0c23a', '#ffeaa0'], ink: '#2a1d00', line: 'rgba(42,29,0,.35)', label: 'Oro' },
+  bronzo:   { g: ['#6b3d17', '#b9733a', '#f0b37a'], ink: '#2b1706', line: 'rgba(43,23,6,.35)', label: 'Bronzo' },
+  argento:  { g: ['#566176', '#aab4c5', '#eef2f8'], ink: '#101a33', line: 'rgba(16,26,51,.3)', label: 'Argento' },
+  oro:      { g: ['#8f5f00', '#e8b11f', '#ffe27a'], ink: '#2a1d00', line: 'rgba(42,29,0,.35)', label: 'Oro' },
   speciale: { g: ['#071026', '#14338f', '#2a5bd6'], ink: '#ffffff', line: 'rgba(245,179,1,.75)', label: 'Speciale' }
 };
 function figData() {
@@ -4510,14 +4540,48 @@ function figData() {
 }
 function figHtml(d) {
   const num = '#' + String(d.num).padStart(2, '0');
-  if (d.empty) return `<div class="fig empty" aria-label="Figurina ${escapeHtml(d.name)} non ancora ottenuta"><div class="fig-in"><b>${num}</b><small>${escapeHtml(d.name)}<br>Gioca la prima partita per ottenerla</small></div></div>`;
+  if (d.empty) return `<div class="fig empty" aria-label="Figurina ${escapeHtml(d.name)} non ancora ottenuta"><div class="fig-in"><b>${num}</b><small>${escapeHtml(d.name)}<br>da ottenere</small></div></div>`;
   const T = FIG_TIERS[d.tier], src = avatarSrc(d.id);
-  const photo = src ? `<img src="${src}" alt="">` : `<span>${escapeHtml(d.name.trim().slice(0, 2).toUpperCase())}</span>`;
+  const photo = src ? `<img src="${src}" alt="" loading="lazy">` : `<span>${escapeHtml(d.name.trim().slice(0, 2).toUpperCase())}</span>`;
   return `<div class="fig tier-${d.tier}" data-id="${d.id}" style="--g1:${T.g[0]};--g2:${T.g[1]};--g3:${T.g[2]};--ink:${T.ink};--line:${T.line}" role="button" tabindex="0" aria-label="Figurina ${escapeHtml(d.name)}, ${T.label}">
-    <div class="fig-in"><div class="fig-top"><span>${num}</span><b>${d.pos}</b></div><div class="fig-photo">${photo}</div>
-    <div class="fig-name">${escapeHtml(d.name)}</div>
-    <div class="fig-stats"><div><b>${d.games}</b><small>PRES</small></div><div><b>${d.goals}</b><small>GOL</small></div><div><b>${d.assists}</b><small>ASS</small></div><div><b>${d.mvp}</b><small>MVP</small></div></div>
-    <div class="fig-elo">ELO ${d.elo} · ${T.label.toUpperCase()}</div></div><div class="fig-foil"></div><div class="fig-glare"></div></div>`;
+    <div class="fig-in"><div class="fig-photo">${photo}<i class="fig-num">${num}</i><i class="fig-pos">${d.pos}</i></div>
+    <div class="fig-banner"><div class="fig-name">${escapeHtml(d.name)}</div>
+    <div class="fig-stats"><div><b>${d.games}</b><small>PRE</small></div><div><b>${d.goals}</b><small>GOL</small></div><div><b>${d.assists}</b><small>ASS</small></div><div><b>${d.mvp}</b><small>MVP</small></div></div></div>
+    <div class="fig-elo">${T.label} · ${d.elo}</div></div><div class="fig-foil"></div><div class="fig-glare"></div></div>`;
+}
+let albumFilter = 'tutte';
+function setAlbumFilter(f) { albumFilter = f; renderAlbum(); }
+function awardsData() {
+  const played = matches.filter(matchHasResult).sort((a, b) => new Date(a.date) - new Date(b.date));
+  const info = roster.map(r => {
+    const st = playerStatsFor(r.id);
+    const ps = st.played.filter(x => x.has);
+    let streak = 0, best = 0;
+    played.forEach(m => {
+      if ((m.teamA || []).some(p => p.id === r.id) || (m.teamB || []).some(p => p.id === r.id)) { streak++; best = Math.max(best, streak); } else streak = 0;
+    });
+    const conceded = ps.reduce((t, x) => t + (x.side === 'A' ? x.sc.b : x.sc.a), 0);
+    const scoring = ps.filter(x => (x.e.goals || 0) + (x.e.assists || 0) > 0).length;
+    return { id: r.id, name: r.name, st, n: ps.length, best, cur: streak, conceded, scoring };
+  });
+  const elo = {}; eloCalc(matches).forEach(e => { elo[e.id] = e; });
+  const MIN = 3;
+  const top = (arr, key, fmt, minN, desc) => arr.filter(x => x.n >= (minN == null ? MIN : minN)).map(x => ({ x, v: key(x) })).filter(o => isFinite(o.v)).sort((a, b) => (desc ? a.v - b.v : b.v - a.v) || b.x.n - a.x.n).slice(0, 3).map(o => ({ id: o.x.id, name: o.x.name, val: fmt(o.v, o.x) }));
+  const A = [
+    { ic: '⚽', t: 'Capocannoniere', d: 'Più gol in totale', rows: top(info.filter(x => x.st.goals > 0), x => x.st.goals, v => v + ' gol', 1) },
+    { ic: '🎯', t: 'Re degli assist', d: 'Più assist in totale', rows: top(info.filter(x => x.st.assists > 0), x => x.st.assists, v => v + ' assist', 1) },
+    { ic: '⭐', t: 'Il più MVP', d: 'Più premi MVP', rows: top(info.filter(x => x.st.mvp > 0), x => x.st.mvp, v => v + ' MVP', 1) },
+    { ic: '🔥', t: 'Il più continuo', d: 'Più partite di fila senza saltarne una', rows: top(info.filter(x => x.best >= 2), x => x.best, (v, x) => v + ' di fila' + (x.cur === x.best && x.cur > 1 ? ' · in corso' : ''), 1) },
+    { ic: '🎖️', t: 'Il fedelissimo', d: 'Più presenze', rows: top(info, x => x.n, v => v + ' presenze', 1) },
+    { ic: '⚡', t: 'Il decisivo', d: 'Gol + assist a partita (min. 3 partite)', rows: top(info.filter(x => x.st.goals + x.st.assists > 0), x => (x.st.goals + x.st.assists) / x.n, v => v.toFixed(2) + ' a partita') },
+    { ic: '🎰', t: 'Sempre a segno', d: 'Percentuale di partite con almeno un gol o assist (min. 3)', rows: top(info.filter(x => x.scoring > 0), x => x.scoring / x.n, v => Math.round(v * 100) + '%') },
+    { ic: '🏅', t: 'Il vincente', d: 'Percentuale di vittorie (min. 3 partite)', rows: top(info, x => x.st.w / x.n, (v, x) => Math.round(v * 100) + '% · ' + x.st.w + 'V') },
+    { ic: '🧱', t: 'Il muro', d: 'Meno gol subiti a partita (min. 3)', rows: top(info, x => x.conceded / x.n, v => v.toFixed(1) + ' subiti a partita', MIN, true) },
+    { ic: '📈', t: 'Re dell\'Elo', d: 'Punteggio Elo più alto (min. 3 partite)', rows: info.filter(x => elo[x.id] && elo[x.id].games >= ELO_PROVISIONAL).sort((a, b) => elo[b.id].elo - elo[a.id].elo).slice(0, 3).map(x => ({ id: x.id, name: x.name, val: 'Elo ' + Math.round(elo[x.id].elo) })) },
+    { ic: '🧠', t: 'Il preferito dagli amici', d: 'Miglior media voti (almeno ' + PROVISIONAL_BELOW + ' voti)', rows: roster.filter(r => perfStatsCache[r.id] && perfStatsCache[r.id].count >= PROVISIONAL_BELOW).sort((a, b) => perfStatsCache[b.id].weighted - perfStatsCache[a.id].weighted).slice(0, 3).map(r => ({ id: r.id, name: r.name, val: perfStatsCache[r.id].weighted.toFixed(2) })) },
+    { ic: '🙈', t: 'Il re dell\'autogol', d: 'Più autogol (premio simpatia)', rows: top(info.filter(x => x.st.og > 0), x => x.st.og, v => v + ' autogol', 1) }
+  ];
+  return A.filter(a => a.rows.length);
 }
 function renderAlbum() {
   const grid = document.getElementById('album-grid');
@@ -4525,8 +4589,27 @@ function renderAlbum() {
   const data = figData();
   const got = data.filter(d => !d.empty).length;
   document.getElementById('album-progress').innerHTML = `<div style="font-size:14px;"><strong>${got}</strong> figurine su <strong>${data.length}</strong> ottenute</div><div class="album-bar"><i style="width:${data.length ? Math.round(100 * got / data.length) : 0}%"></i></div>`;
-  grid.innerHTML = data.length ? data.map(figHtml).join('') : '<p class="empty-note">Aggiungi i giocatori alla rosa per riempire l\'album.</p>';
+  // premi
+  const aw = document.getElementById('album-awards');
+  if (aw) {
+    let list = [];
+    try { list = awardsData(); } catch (e) { console.error(e); }
+    aw.innerHTML = list.length ? list.map(a => {
+      const w = a.rows[0], rest = a.rows.slice(1);
+      return `<div class="award" data-ic="${a.ic}"><h4>${a.ic} ${escapeHtml(a.t)}</h4><p class="aw-d">${escapeHtml(a.d)}</p>
+        <button type="button" class="aw-win" onclick="openFigOrPlayer('${w.id}')"><span class="aw-ring">${avatarHtml(w.id, 52)}</span><span><b>${escapeHtml(w.name)}</b><span class="v">${escapeHtml(w.val)}</span></span></button>
+        ${rest.length ? `<div class="aw-run">${rest.map((r, i) => `<div><span>${i + 2}° ${escapeHtml(r.name)}</span><span>${escapeHtml(r.val)}</span></div>`).join('')}</div>` : ''}</div>`;
+    }).join('') : '<p class="empty-note">I premi compaiono dopo le prime partite con risultato.</p>';
+  }
+  // filtro rarità
+  const fl = document.getElementById('album-filter');
+  const cnt = k => data.filter(d => !d.empty && d.tier === k).length;
+  const chips = [['tutte', 'Tutte', data.length], ['speciale', '✨ Speciali', cnt('speciale')], ['oro', '🥇 Oro', cnt('oro')], ['argento', '🥈 Argento', cnt('argento')], ['bronzo', '🥉 Bronzo', cnt('bronzo')], ['mancanti', 'Mancanti', data.length - got]];
+  if (fl) fl.innerHTML = chips.map(([k, l, n]) => `<button type="button" class="alb-chip${albumFilter === k ? ' on' : ''}" onclick="setAlbumFilter('${k}')">${l} · ${n}</button>`).join('');
+  const shown = data.filter(d => albumFilter === 'tutte' ? true : albumFilter === 'mancanti' ? d.empty : (!d.empty && d.tier === albumFilter));
+  grid.innerHTML = !data.length ? '<p class="empty-note">Aggiungi i giocatori alla rosa per riempire l\'album.</p>' : shown.length ? shown.map(figHtml).join('') : '<p class="empty-note">Nessuna figurina in questa categoria.</p>';
 }
+function openFigOrPlayer(id) { const d = figData().find(x => x.id === id); if (d && !d.empty) openFigZoom(id); else openPlayer(id); }
 let figZoomOpen = false, lastTilt = null;
 function openFigZoom(id) {
   const d = figData().find(x => x.id === id);
