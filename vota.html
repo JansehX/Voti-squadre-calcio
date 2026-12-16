@@ -2253,6 +2253,7 @@ function saveVotedMatches() {
   try { localStorage.setItem(VOTED_KEY, JSON.stringify(votedMatches)); } catch (e) {}
 }
 let votedMatches = loadVotedMatches();
+const voteChecked = {}, voteEditing = {};
 function applyVoteLockState() {
   const m = currentVoteMatch();
   const teamSelect = document.getElementById('vote-team-select');
@@ -2262,14 +2263,28 @@ function applyVoteLockState() {
   const formInputs = document.querySelectorAll('#vote-form input');
   if (!m || !teamSelect || !selfSelect || !submitBtn || !lockNote) return;
   const voted = votedMatches[m.id];
-  const locked = !!voted;
-  teamSelect.disabled = locked;
-  selfSelect.disabled = locked;
+  const editing = !!(voted && voteEditing[m.id]);
+  const locked = !!voted && !editing;
+  teamSelect.disabled = !!voted;
+  selfSelect.disabled = !!voted;
   formInputs.forEach(i => { i.disabled = locked; });
   submitBtn.disabled = locked;
-  if (locked) {
+  submitBtn.textContent = editing ? 'Salva le modifiche' : 'Invia i miei voti';
+  if (locked && db && !voteChecked[m.id]) {
+    // se l'admin ha eliminato il voto dal database, sblocco la possibilità di rivotare
+    voteChecked[m.id] = true;
+    db.doc('perf-votes/' + m.id + '__' + voted.raterId).get().then(snap => {
+      if (snap && snap.exists === false && votedMatches[m.id] === voted) {
+        delete votedMatches[m.id]; saveVotedMatches(); applyVoteLockState();
+      }
+    }).catch(() => {});
+  }
+  if (editing) {
     lockNote.style.display = 'block';
-    lockNote.textContent = `Hai già votato per questa partita come ${voted.raterName}. Grazie!`;
+    lockNote.innerHTML = `Stai modificando i voti dati come <strong>${escapeHtml(voted.raterName)}</strong>. <button type="button" class="btn-ghost" style="padding:4px 12px;font-size:13px;" onclick="cancelEditVote()">Annulla</button>`;
+  } else if (locked) {
+    lockNote.style.display = 'block';
+    lockNote.innerHTML = `Hai già votato per questa partita come <strong>${escapeHtml(voted.raterName)}</strong>. Grazie! <button type="button" class="btn-ghost" style="padding:4px 12px;font-size:13px;" onclick="startEditVote()">✏️ Modifica i miei voti</button>`;
   } else {
     lockNote.style.display = 'none';
   }
@@ -2413,6 +2428,24 @@ function renderVoteForm() {
     </div>`).join('');
   applyVoteLockState();
 }
+async function startEditVote() {
+  const m = currentVoteMatch(), voted = m && votedMatches[m.id];
+  if (!m || !voted) return;
+  voteEditing[m.id] = true;
+  renderVoteForm();
+  let data = null;
+  try {
+    if (db) { const snap = await db.doc('perf-votes/' + m.id + '__' + voted.raterId).get(); if (snap && snap.exists) data = snap.data(); }
+    else data = (loadLocalVotes()[m.id + '__' + voted.raterId]) || null;
+  } catch (e) { console.error(e); }
+  if (data && data.ratings) Object.keys(data.ratings).forEach(id => { const el = document.getElementById('vote-input-' + id); if (el) el.value = data.ratings[id]; });
+  else toast('Non ho trovato i tuoi voti precedenti: reinseriscili e salva.');
+}
+function cancelEditVote() {
+  const m = currentVoteMatch();
+  if (m) delete voteEditing[m.id];
+  renderVoteForm();
+}
 async function submitPerformanceVotes() {
   const m = currentVoteMatch();
   const teamSelect = document.getElementById('vote-team-select');
@@ -2438,6 +2471,7 @@ async function submitPerformanceVotes() {
       toast('Voti inviati, grazie!');
       votedMatches[m.id] = { raterId: selfId, raterName, votedAt: new Date().toISOString() };
       saveVotedMatches();
+      delete voteEditing[m.id];
       applyVoteLockState();
     } catch (e) {
       note.style.color = 'var(--danger)';
@@ -2455,6 +2489,7 @@ async function submitPerformanceVotes() {
     renderOverallPerformance(computeOverallPerformance(Object.values(local)));
     votedMatches[m.id] = { raterId: selfId, raterName, votedAt: new Date().toISOString() };
     saveVotedMatches();
+    delete voteEditing[m.id];
     applyVoteLockState();
   }
   note.style.display = 'block';
