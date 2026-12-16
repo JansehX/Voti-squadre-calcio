@@ -519,10 +519,11 @@ body.tab-not-home .hero { padding-bottom: 26px; }
 .fig-num { position: absolute; left: 3cqw; top: 2.4cqw; font-weight: 800; font-size: 9cqw; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6); z-index: 2; }
 .fig-pos { position: absolute; right: 3cqw; top: 3cqw; font-weight: 800; font-size: 8cqw; background: rgba(0,0,0,.55); color: #fff; border-radius: 999px; padding: .4cqw 3cqw; z-index: 2; }
 .fig-banner { margin: -7cqw 0 0; position: relative; z-index: 2; background: linear-gradient(180deg, rgba(8,14,34,.92), rgba(8,14,34,.98)); color: #fff; text-align: center; border-radius: 2.5cqw; padding: 1.6cqw 2cqw 1.8cqw; border-top: .8cqw solid var(--g3); }
-.fig-name { font-family: 'Bricolage Grotesque','DM Sans',sans-serif; font-weight: 800; font-size: 12cqw; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.15; }
-.fig-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1cqw; margin-top: .6cqw; }
-.fig-stats b { display: block; font-size: 10cqw; line-height: 1.1; font-family: 'Bricolage Grotesque','DM Sans',sans-serif; color: var(--g3); }
-.fig-stats small { font-size: 5cqw; font-weight: 700; letter-spacing: .04em; opacity: .75; }
+.fig-name { font-family: 'Bricolage Grotesque','DM Sans',sans-serif; font-weight: 800; font-size: 11cqw; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.15; }
+.fig-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6cqw 1cqw; margin-top: .6cqw; }
+.fig-stats b { display: block; font-size: 8.6cqw; line-height: 1.1; font-family: 'Bricolage Grotesque','DM Sans',sans-serif; color: var(--g3); }
+.fig-stats small { font-size: 4.6cqw; font-weight: 700; letter-spacing: .04em; opacity: .75; }
+.fig.tier-speciale .fig-stats b { color: #ffd35a; }
 .fig-elo { margin-top: 1.4cqw; text-align: center; font-size: 6cqw; font-weight: 800; letter-spacing: .08em; color: var(--ink); opacity: .85; text-transform: uppercase; }
 .fig-foil { position: absolute; inset: 0; border-radius: inherit; z-index: 4; background: linear-gradient(115deg, transparent 20%, rgba(255,0,140,.5) 36%, rgba(0,230,255,.5) 48%, rgba(255,240,0,.5) 60%, transparent 76%); background-size: 260% 260%; background-position: var(--mx) var(--my); opacity: calc(var(--foil, .15) * .5); pointer-events: none; }
 .figzoom .fig-foil { mix-blend-mode: color-dodge; opacity: var(--foil, .15); }
@@ -541,6 +542,7 @@ body.tab-not-home .hero { padding-bottom: 26px; }
 .figzoom.open { display: flex; animation: fadeIn .22s ease-out; }
 .figzoom .fig { width: min(74vw, 320px); animation: figReveal .6s cubic-bezier(.2,.9,.3,1.1) both; }
 @keyframes figReveal { from { opacity: 0; transform: perspective(700px) rotateY(80deg) scale(.7); } to { opacity: 1; transform: perspective(700px) rotateY(0) scale(1); } }
+.figzoom-why { margin: 0; max-width: min(78vw, 340px); text-align: center; color: rgba(255,255,255,.8); font-size: 12.5px; line-height: 1.4; }
 .figzoom-act { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .figzoom-act button { background: #fff; color: #111; border: 0; border-radius: 999px; padding: 11px 20px; font-weight: 700; font-size: 14.5px; cursor: pointer; box-shadow: none; }
 .figzoom-act button.alt { background: rgba(255,255,255,.2); color: #fff; }
@@ -733,7 +735,7 @@ body.tab-not-home .hero { padding-bottom: 26px; }
     <div class="alb-sub">🃏 Le figurine</div>
     <div class="alb-chips" id="album-filter"></div>
     <div class="album-grid" id="album-grid"></div>
-    <p class="hint" style="margin-top:12px;">Tocca una figurina per vederla da vicino e inclinarla. La rarità dipende dall'Elo: bronzo, argento, oro e speciale per i migliori.</p>
+    <p class="hint" style="margin-top:12px;">Tocca una figurina per vederla da vicino e inclinarla. La rarità dipende dal valore della figurina, che unisce Elo, gol, assist, MVP e vittorie: bronzo, argento, oro e speciale per i migliori.</p>
   </section>
 
   <section class="card" id="seasons-section">
@@ -4598,19 +4600,33 @@ const FIG_TIERS = {
   oro:      { g: ['#8f5f00', '#e8b11f', '#ffe27a'], ink: '#2a1d00', line: 'rgba(42,29,0,.35)', label: 'Oro' },
   speciale: { g: ['#071026', '#14338f', '#2a5bd6'], ink: '#ffffff', line: 'rgba(245,179,1,.75)', label: 'Speciale' }
 };
+// Valore figurina (0-99): non solo Elo ma anche gol, assist, MVP e vittorie.
+// val = 100 · n/(n+2) · (0,30·Elo + 0,25·gol/partita + 0,15·assist/partita + 0,15·MVP/partita + 0,15·vittorie)
+// Gol, assist e MVP a partita sono rapportati al migliore del gruppo (1 = il migliore); n/(n+2) penalizza chi ha giocato poco.
+const FIG_W = { elo: .30, gol: .25, ass: .15, mvp: .15, vit: .15 };
 function figData() {
-  const elo = eloCalc(matches);
-  const eloMap = {}; elo.forEach(e => { eloMap[e.id] = e; });
-  const top = elo.filter(e => e.games >= ELO_PROVISIONAL)[0];
-  const agg = computeAggregates(matches);
-  const maxMvp = Math.max(0, ...Object.keys(agg).map(id => agg[id].mvp));
-  return roster.map((r, i) => {
-    const e = eloMap[r.id], st = playerStatsFor(r.id);
+  const eloMap = {}; eloCalc(matches).forEach(e => { eloMap[e.id] = e; });
+  const rows = roster.map((r, i) => ({ r, i, st: playerStatsFor(r.id), e: eloMap[r.id] }));
+  const act = rows.filter(o => o.e && o.st.games);
+  const gpg = o => o.st.goals / o.st.games, apg = o => o.st.assists / o.st.games, mpg = o => o.st.mvp / o.st.games;
+  const Mg = Math.max(0, ...act.map(gpg)), Ma = Math.max(0, ...act.map(apg)), Mm = Math.max(0, ...act.map(mpg));
+  const cl = v => Math.max(0, Math.min(1, v));
+  const out = rows.map(o => {
+    const { r, i, st, e } = o;
     if (!e || !st.games) return { id: r.id, num: i + 1, name: r.name, empty: true };
-    let tier = e.elo >= 1030 ? 'oro' : e.elo >= 1000 ? 'argento' : 'bronzo';
-    if ((top && top.id === r.id) || (maxMvp >= 2 && agg[r.id] && agg[r.id].mvp === maxMvp)) tier = 'speciale';
-    return { id: r.id, num: i + 1, name: r.name, pos: CARD_POS[r.role || DEFAULT_ROLE] || 'CC', elo: Math.round(e.elo), tier, games: st.games, goals: st.goals, assists: st.assists, mvp: st.mvp };
+    const sub = {
+      elo: cl((e.elo - (ELO_START - 150)) / 300),
+      gol: Mg ? gpg(o) / Mg : 0, ass: Ma ? apg(o) / Ma : 0, mvp: Mm ? mpg(o) / Mm : 0,
+      vit: st.res ? (st.w + 0.5 * st.d) / st.res : 0
+    };
+    const rel = st.games / (st.games + 2);
+    const val = Math.round(100 * rel * (FIG_W.elo * sub.elo + FIG_W.gol * sub.gol + FIG_W.ass * sub.ass + FIG_W.mvp * sub.mvp + FIG_W.vit * sub.vit));
+    return { id: r.id, num: i + 1, name: r.name, pos: CARD_POS[r.role || DEFAULT_ROLE] || 'CC', elo: Math.round(e.elo), val, sub, games: st.games, goals: st.goals, assists: st.assists, mvp: st.mvp, winPct: st.res ? Math.round(100 * st.w / st.res) : 0, gpg: gpg(o) };
   });
+  const have = out.filter(d => !d.empty);
+  const best = have.filter(d => d.games >= ELO_PROVISIONAL).sort((a, b) => b.val - a.val)[0];
+  have.forEach(d => { d.tier = (best && best.id === d.id) || d.val >= 75 ? 'speciale' : d.val >= 48 ? 'oro' : d.val >= 30 ? 'argento' : 'bronzo'; });
+  return out;
 }
 function figHtml(d) {
   const num = '#' + String(d.num).padStart(2, '0');
@@ -4620,8 +4636,8 @@ function figHtml(d) {
   return `<div class="fig tier-${d.tier}" data-id="${d.id}" style="--g1:${T.g[0]};--g2:${T.g[1]};--g3:${T.g[2]};--ink:${T.ink};--line:${T.line}" role="button" tabindex="0" aria-label="Figurina ${escapeHtml(d.name)}, ${T.label}">
     <div class="fig-in"><div class="fig-photo">${photo}<i class="fig-num">${num}</i><i class="fig-pos">${d.pos}</i></div>
     <div class="fig-banner"><div class="fig-name">${escapeHtml(d.name)}</div>
-    <div class="fig-stats"><div><b>${d.games}</b><small>PRE</small></div><div><b>${d.goals}</b><small>GOL</small></div><div><b>${d.assists}</b><small>ASS</small></div><div><b>${d.mvp}</b><small>MVP</small></div></div></div>
-    <div class="fig-elo">${T.label} · ${d.elo}</div></div><div class="fig-foil"></div><div class="fig-glare"></div></div>`;
+    <div class="fig-stats"><div><b>${d.games}</b><small>PRE</small></div><div><b>${d.goals}</b><small>GOL</small></div><div><b>${d.assists}</b><small>ASS</small></div><div><b>${d.mvp}</b><small>MVP</small></div><div><b>${d.winPct}%</b><small>VIT</small></div><div><b>${d.elo}</b><small>ELO</small></div></div></div>
+    <div class="fig-elo">${T.label} · valore ${d.val}</div></div><div class="fig-foil"></div><div class="fig-glare"></div></div>`;
 }
 let albumFilter = 'tutte';
 function setAlbumFilter(f) { albumFilter = f; renderAlbum(); }
@@ -4689,7 +4705,8 @@ function openFigZoom(id) {
   const d = figData().find(x => x.id === id);
   if (!d || d.empty) return;
   const z = document.getElementById('fig-zoom');
-  z.innerHTML = figHtml(d) + `<div class="figzoom-act"><button type="button" onclick="closeFigZoom(); openPlayer('${id}')">Scheda giocatore</button><button type="button" class="alt" onclick="closeFigZoom()">Chiudi</button></div>`;
+  const pc = k => Math.round(d.sub[k] * 100);
+  z.innerHTML = figHtml(d) + `<p class="figzoom-why">Valore ${d.val} = Elo ${pc('elo')}% · gol ${pc('gol')}% · assist ${pc('ass')}% · MVP ${pc('mvp')}% · vittorie ${pc('vit')}% (rispetto al migliore del gruppo, ridotto se hai giocato poco)</p><div class="figzoom-act"><button type="button" onclick="closeFigZoom(); openPlayer('${id}')">Scheda giocatore</button><button type="button" class="alt" onclick="closeFigZoom()">Chiudi</button></div>`;
   z.classList.add('open'); figZoomOpen = true; document.body.style.overflow = 'hidden';
   try { if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function' && !localStorage.getItem('squadre-motion-v1')) { DeviceOrientationEvent.requestPermission().then(r => { if (r === 'granted') localStorage.setItem('squadre-motion-v1', '1'); }).catch(() => {}); } } catch (e) {}
 }
