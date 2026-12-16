@@ -3729,7 +3729,7 @@ async function deleteAllVotesOf(matchId) {
   if (!confirm('Cancellare TUTTI i voti di questa partita, di tutti i votanti? Non si può annullare.')) return;
   try {
     const snap = await db.collection('perf-votes').where('matchId', '==', matchId).get();
-    await Promise.all(snap.docs.map(d => d.ref.delete()));
+    await Promise.all(snap.docs.map(d => db.collection('perf-votes').doc(d.id).delete()));
     toast('Voti della partita cancellati');
   } catch (e) { console.error(e); toast('Operazione non riuscita', 'error'); }
 }
@@ -3748,7 +3748,8 @@ async function deleteRatingsFor(matchId, playerId) {
       const data = d.data(), r = Object.assign({}, data.ratings || {});
       if (!(playerId in r)) return null;
       delete r[playerId];
-      return Object.keys(r).length ? d.ref.set(Object.assign({}, data, { ratings: r })) : d.ref.delete();
+      const dr = db.collection('perf-votes').doc(d.id);
+      return Object.keys(r).length ? dr.set(Object.assign({}, data, { ratings: r })) : dr.delete();
     }).filter(Boolean));
     toast('Voti tolti');
   } catch (e) { console.error(e); toast('Operazione non riuscita', 'error'); }
