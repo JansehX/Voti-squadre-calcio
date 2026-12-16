@@ -4369,7 +4369,7 @@ function renderSeasons() {
   const L = seasonLeaders(scopeMatches());
   sum.innerHTML = `<div class="season-sum">${act === 'all' ? 'Tutte le partite' : 'Stagione ' + seasonLabel(act) + (act === cur ? ' (in corso)' : '')}: <strong>${L.n}</strong> ${L.n === 1 ? 'partita' : 'partite'} con risultato, <strong>${L.goals}</strong> gol.</div>`;
   const wrBox = document.getElementById('season-wrapped');
-  if (wrBox) wrBox.innerHTML = L.n ? `<button type="button" class="btn-primary" style="margin:8px 0 4px;" onclick="openWrapped()">✨ Wrapped ${escapeHtml(act === 'all' ? 'di sempre' : seasonLabel(act))}</button>` : '';
+  if (wrBox) wrBox.innerHTML = L.n ? `<button type="button" class="btn-primary" style="margin:8px 0 4px;" onclick="openWrapped()">✨ Wrapped ${escapeHtml(act === 'all' ? 'di sempre' : seasonLabel(act))}</button> <button type="button" class="btn-primary" style="margin:8px 0 4px;background:linear-gradient(135deg,#047857,#0ea5e9);" onclick="openWrapped('group')">👥 Wrapped del gruppo</button>` : '';
   const hall = document.getElementById('season-hall');
   const done = keys.filter(k => k < cur).filter(k => matches.some(m => seasonKeyOf(m.date) === k && matchHasResult(m)));
   if (!done.length) hall.innerHTML = '<p class="empty-note">L\'albo d\'oro si riempie quando finisce la prima stagione.</p>';
@@ -4494,7 +4494,7 @@ function wrStats(pid, list) {
   st.winPct = st.games ? Math.round(100 * (st.w + st.d * 0.5) / st.games) : 0;
   return st;
 }
-function openWrapped() {
+function openWrapped(mode) {
   const k = activeSeasonKey();
   const list = scopeMatches().filter(matchHasResult);
   if (!list.length) { toast('Nessuna partita con risultato in questo periodo', 'err'); return; }
@@ -4502,7 +4502,7 @@ function openWrapped() {
   list.forEach(m => [...(m.teamA || []), ...(m.teamB || [])].forEach(p => { if (!ids.includes(p.id)) ids.push(p.id); }));
   ids.sort((a, b) => playerNameOf(a).localeCompare(playerNameOf(b), 'it'));
   let me = null; try { me = localStorage.getItem(ME_KEY); } catch (e) {}
-  wr = { list, ids, pid: ids.includes(me) ? me : ids[0], idx: 0, label: k === 'all' ? 'di sempre' : seasonLabel(k), blob: null };
+  wr = { mode: mode === 'group' ? 'group' : 'player', list, ids, pid: ids.includes(me) ? me : ids[0], idx: 0, label: k === 'all' ? 'di sempre' : seasonLabel(k), blob: null };
   document.getElementById('wrapped-modal').classList.add('open');
   document.body.style.overflow = 'hidden';
   wrRender();
@@ -4514,6 +4514,7 @@ function closeWrapped() {
   wr = null;
 }
 function wrSlides() {
+  if (wr.mode === 'group') return wrGroupSlides();
   const st = wrStats(wr.pid, wr.list), name = playerNameOf(wr.pid), N = escapeHtml(name);
   const nm = id => escapeHtml(playerNameOf(id));
   wr.st = st;
@@ -4526,17 +4527,98 @@ function wrSlides() {
   S.push(`<div class="wr-kick">La tua stagione</div><div class="wr-mid">${N}</div><div class="wr-sum"><div><b>${st.games}</b><small>Partite</small></div><div><b>${st.w}</b><small>Vittorie</small></div><div><b>${st.goals}</b><small>Gol</small></div><div><b>${st.assists}</b><small>Assist</small></div><div><b>${st.mvp}</b><small>MVP</small></div><div><b>${st.elo ? st.elo.v : '-'}</b><small>Elo</small></div></div><div class="wr-actions"><button type="button" onclick="wrShare()">Condividi immagine</button><button type="button" class="alt" onclick="closeWrapped()">Chiudi</button></div>`);
   return S;
 }
+// ---- Wrapped del gruppo ----
+function wrPhrase(arr, seed) { return arr[Math.abs(Math.round(seed || 0)) % arr.length]; }
+function wrGroupData(list) {
+  const sorted = list.slice().sort((a, b) => new Date(a.date) - new Date(b.date));
+  const g = { n: sorted.length, goals: 0, assists: 0, mvp: 0, best: null, big: null, players: [], pairs: null };
+  const ids = [];
+  sorted.forEach(m => {
+    const sc = pmScore(m), tot = sc.a + sc.b, margin = Math.abs(sc.a - sc.b);
+    g.goals += tot;
+    Object.values(m.entries || {}).forEach(e => { g.assists += (e && e.assists) || 0; if (e && e.mvp) g.mvp++; });
+    if (!g.best || tot >= g.best.tot) g.best = { tot, sc, date: m.date };
+    if (!g.big || margin >= g.big.margin) g.big = { margin, sc, date: m.date };
+    [...(m.teamA || []), ...(m.teamB || [])].forEach(p => { if (!ids.includes(p.id)) ids.push(p.id); });
+  });
+  const elo = eloCalc(list), eloOf = {}; elo.forEach((e, i) => { eloOf[e.id] = { v: e.elo, rank: i + 1, games: e.games }; });
+  g.players = ids.map(id => {
+    const st = wrStats(id, list);
+    let streak = 0, bestStreak = 0, conceded = 0, og = 0;
+    sorted.forEach(m => {
+      const inA = (m.teamA || []).some(p => p.id === id), inB = (m.teamB || []).some(p => p.id === id);
+      if (!inA && !inB) { streak = 0; return; }
+      streak++; bestStreak = Math.max(bestStreak, streak);
+      const sc = pmScore(m); conceded += inA ? sc.b : sc.a;
+      og += ((m.entries || {})[id] || {}).og || 0;
+    });
+    return { id, name: playerNameOf(id), st, streak: bestStreak, conceded, og, elo: eloOf[id] };
+  });
+  // coppie
+  const pr = {};
+  sorted.forEach(m => {
+    const sc = pmScore(m);
+    [['teamA', sc.a, sc.b], ['teamB', sc.b, sc.a]].forEach(([t, mine, theirs]) => {
+      const T = (m[t] || []).map(p => p.id), pts = mine > theirs ? 1 : mine < theirs ? 0 : 0.5;
+      for (let i = 0; i < T.length; i++) for (let j = i + 1; j < T.length; j++) {
+        const k = [T[i], T[j]].sort().join('|'); const o = (pr[k] = pr[k] || { a: T[i] < T[j] ? T[i] : T[j], b: T[i] < T[j] ? T[j] : T[i], g: 0, pts: 0 }); o.g++; o.pts += pts;
+      }
+    });
+  });
+  const arr = Object.values(pr).map(o => ({ ...o, rate: o.pts / o.g }));
+  const minG = arr.some(o => o.g >= 3) ? 3 : 2;
+  const q = arr.filter(o => o.g >= minG);
+  g.pairs = q.length ? { best: q.slice().sort((a, b) => b.rate - a.rate || b.g - a.g)[0], worst: q.slice().sort((a, b) => a.rate - b.rate || b.g - a.g)[0] } : null;
+  return g;
+}
+function wrGroupSlides() {
+  const g = wrGroupData(wr.list); wr.g = g;
+  const P = g.players, nm = id => escapeHtml(playerNameOf(id));
+  const top = (arr, f, min) => arr.filter(p => (min ? p.st.games >= min : true) && isFinite(f(p))).slice().sort((a, b) => f(b) - f(a) || b.st.games - a.st.games)[0] || null;
+  const avg = g.n ? g.goals / g.n : 0;
+  const S = [];
+  S.push(`<div class="wr-kick">Wrapped del gruppo · ${escapeHtml(wr.label)}</div><div style="font-size:84px;line-height:1;">👥</div><div class="wr-mid" style="margin-top:14px;">La vostra stagione</div><div class="wr-txt">${wrPhrase(['Un anno di sudore, scarpini e scuse pronte.', 'Tra falli “involontari” e gol “voluti”: ecco com\'è andata.', 'Pronti a rivivere le vostre imprese (e i vostri errori)?'], g.n)} Tocca per scorrere.</div>`);
+  S.push(`<div class="wr-kick">Siete scesi in campo</div><div class="wr-big">${g.n}</div><div class="wr-mid">${g.n === 1 ? 'volta' : 'volte'} · ${P.length} giocatori diversi</div><div class="wr-txt">${g.n < 5 ? 'Siete ancora in riscaldamento: il bello deve venire.' : g.n < 15 ? 'Il campo ormai vi conosce per nome (e anche per le scuse).' : 'Altro che partitella tra amici: qui c\'è un vero campionato!'}</div>`);
+  S.push(`<div class="wr-kick">Il pallone è entrato</div><div class="wr-big">${g.goals}</div><div class="wr-mid">gol · ${g.assists} assist</div><div class="wr-chips"><div><b>${avg.toFixed(1)}</b><small>Gol a partita</small></div><div><b>${g.mvp}</b><small>MVP dati</small></div></div><div class="wr-txt">${avg < 5 ? 'Difese blindate: il catenaccio è vivo e lotta insieme a noi.' : avg < 9 ? 'Spettacolo equilibrato: un po\' di gol, un po\' di fiatone.' : 'Portieri in sciopero: qui si segna a ogni azione!'}</div>`);
+  if (g.best) {
+    const dt = escapeHtml(fmtMatchDate(g.best.date)), dt2 = escapeHtml(fmtMatchDate(g.big.date));
+    S.push(`<div class="wr-kick">I record</div><div class="wr-mid">Partita più pazza</div><div class="wr-big" style="font-size:clamp(64px,20vw,110px);">${g.best.sc.a}–${g.best.sc.b}</div><div class="wr-txt">${dt}: ${g.best.tot} gol in una sera. ${wrPhrase(['I portieri ne parlano ancora.', 'Qualcuno ha dimenticato come si difende.', 'Una partita da rivedere al rallentatore.'], g.best.tot)}</div>${g.big.margin >= 2 ? `<div class="wr-txt" style="margin-top:20px;">Goleada più larga: <b>${g.big.sc.a}–${g.big.sc.b}</b> (${dt2}). ${wrPhrase(['Una lezione di calcio (o di pazienza).', 'Chi perdeva guardava l\'orologio.'], g.big.margin)}</div>` : ''}`);
+  }
+  const cap = top(P, p => p.st.goals);
+  if (cap && cap.st.goals > 0) {
+    const tie = P.filter(p => p.id !== cap.id && p.st.goals === cap.st.goals).map(p => p.name);
+    S.push(`<div class="wr-kick">Capocannoniere</div>${avatarHtml(cap.id, 120)}<div class="wr-mid" style="margin-top:14px;">${nm(cap.id)}</div><div class="wr-big" style="font-size:clamp(64px,20vw,110px);">${cap.st.goals}</div><div class="wr-mid">gol</div><div class="wr-txt">${tie.length ? 'A pari merito con ' + escapeHtml(tie.join(', ')) + '. ' : ''}${wrPhrase(['Quando tocca palla, il portiere inizia a sudare.', 'Il gol ce l\'ha nel DNA (e nel piede destro).', 'Se ti marca, di solito è già troppo tardi.'], cap.st.goals)}</div>`);
+  }
+  const ast = top(P, p => p.st.assists);
+  if (ast && ast.st.assists > 0) S.push(`<div class="wr-kick">Re degli assist</div>${avatarHtml(ast.id, 120)}<div class="wr-mid" style="margin-top:14px;">${nm(ast.id)}</div><div class="wr-big" style="font-size:clamp(64px,20vw,110px);">${ast.st.assists}</div><div class="wr-mid">assist</div><div class="wr-txt">${wrPhrase(['Il vero regista: la palla arriva sempre sul piede giusto.', 'Altruista di professione: i gol li fanno gli altri, la gloria è sua.', 'Il suo passaggio vale più di mille parole.'], ast.st.assists)}</div>`);
+  const mvp = top(P, p => p.st.mvp);
+  if (mvp && mvp.st.mvp > 0) S.push(`<div class="wr-kick">L'uomo in più</div>${avatarHtml(mvp.id, 120)}<div class="wr-mid" style="margin-top:14px;">${nm(mvp.id)}</div><div class="wr-big" style="font-size:clamp(64px,20vw,110px);">${mvp.st.mvp}</div><div class="wr-mid">${mvp.st.mvp === 1 ? 'volta MVP' : 'volte MVP'}</div><div class="wr-txt">${wrPhrase(['Il premio non lo chiede: se lo prende.', 'Sul podio più spesso del gelato dopo la partita.', 'Quando gioca lui, la sua squadra sorride.'], mvp.st.mvp)}</div>`);
+  const cont = top(P, p => p.streak), fed = top(P, p => p.st.games);
+  if (cont && cont.streak >= 2) S.push(`<div class="wr-kick">Il più continuo</div>${avatarHtml(cont.id, 110)}<div class="wr-mid" style="margin-top:14px;">${nm(cont.id)}</div><div class="wr-txt"><b>${cont.streak}</b> partite di fila senza saltarne una. ${wrPhrase(['Presente quando piove, quando nevica e quando c\'è il derby.', 'Mai una scusa, mai un\'assenza: il capitano morale.', 'Il suo certificato medico è sempre “sto benissimo”.'], cont.streak)}</div>${fed && fed.id !== cont.id ? `<div class="wr-txt" style="margin-top:20px;">Il fedelissimo: <b>${nm(fed.id)}</b> con ${fed.st.games} presenze.</div>` : `<div class="wr-txt" style="margin-top:20px;">E con ${cont.st.games} presenze è anche il più fedele.</div>`}`);
+  const win = top(P, p => p.st.winPct, 3), wall = P.filter(p => p.st.games >= 3).slice().sort((a, b) => a.conceded / a.st.games - b.conceded / b.st.games || b.st.games - a.st.games)[0];
+  if (win || wall) S.push(`<div class="wr-kick">Vincenti e invalicabili</div>` + (win ? `<div class="wr-mid">🏅 Il vincente</div><div class="wr-txt"><b>${nm(win.id)}</b>: ${win.st.winPct}% dei punti in ${win.st.games} partite. ${wrPhrase(['Dove va lui, arrivano i tre punti.', 'Perdere? Non è nel suo vocabolario.'], win.st.winPct)}</div>` : '') + (wall ? `<div class="wr-mid" style="margin-top:22px;">🧱 Il muro</div><div class="wr-txt"><b>${nm(wall.id)}</b>: solo ${(wall.conceded / wall.st.games).toFixed(1)} gol subiti a partita. ${wrPhrase(['Di qui non si passa.', 'Passare da lì è come attraversare un muro di cemento.'], wall.conceded)}</div>` : ''));
+  const re = P.filter(p => p.elo && p.elo.games >= ELO_PROVISIONAL).sort((a, b) => b.elo.v - a.elo.v)[0];
+  if (re) {
+    const last = P.filter(p => p.elo && p.elo.games >= ELO_PROVISIONAL).sort((a, b) => a.elo.v - b.elo.v)[0];
+    S.push(`<div class="wr-kick">Il re del ranking</div>${avatarHtml(re.id, 120)}<div class="wr-mid" style="margin-top:14px;">${nm(re.id)}</div><div class="wr-big" style="font-size:clamp(64px,20vw,110px);">${Math.round(re.elo.v)}</div><div class="wr-mid">Elo</div><div class="wr-txt">${wrPhrase(['Il numero 1: l\'unico che può permettersi di sorridere.', 'In cima alla classifica, con la corona bene in vista.', 'Tutti lo vogliono battere. Nessuno ci riesce (per ora).'], re.elo.v)}</div>${last && last.id !== re.id ? `<div class="wr-txt" style="margin-top:18px;">In fondo c\'è <b>${nm(last.id)}</b> (${Math.round(last.elo.v)}): ${wrPhrase(['la rimonta è dietro l\'angolo!', 'solo chi cade può rialzarsi, no?', 'i migliori comeback iniziano da qui.'], last.elo.v)}</div>` : ''}`);
+  }
+  const ogP = top(P, p => p.og);
+  if (ogP && ogP.og > 0) S.push(`<div class="wr-kick">Premio simpatia</div><div style="font-size:70px;line-height:1;">🙈</div><div class="wr-mid" style="margin-top:12px;">${nm(ogP.id)}</div><div class="wr-txt"><b>${ogP.og}</b> ${ogP.og === 1 ? 'autogol' : 'autogol'}. ${wrPhrase(['Ha segnato, ma dalla parte sbagliata. Coraggio!', 'Il gol più bello della serata… per gli avversari.', 'Nessuno è perfetto: lui lo dimostra con stile.'], ogP.og)}</div>`);
+  if (g.pairs) S.push(`<div class="wr-kick">Le coppie</div><div class="wr-mid">💞 La coppia d'oro</div><div class="wr-txt"><b>${nm(g.pairs.best.a)}</b> + <b>${nm(g.pairs.best.b)}</b>: ${Math.round(g.pairs.best.rate * 100)}% dei punti in ${g.pairs.best.g} partite insieme. ${wrPhrase(['Si capiscono con uno sguardo.', 'Insieme sono imbattibili (o quasi).'], g.pairs.best.g)}</div>${g.pairs.worst && g.pairs.worst.rate < g.pairs.best.rate ? `<div class="wr-mid" style="margin-top:22px;">💔 La coppia maledetta</div><div class="wr-txt"><b>${nm(g.pairs.worst.a)}</b> + <b>${nm(g.pairs.worst.b)}</b>: ${Math.round(g.pairs.worst.rate * 100)}% in ${g.pairs.worst.g} partite. ${wrPhrase(['Meglio tenerli separati: il destino si ribella.', 'La chimica non è un\'opinione.'], g.pairs.worst.g)}</div>` : ''}`);
+  S.push(`<div class="wr-kick">In sintesi</div><div class="wr-mid">La vostra stagione</div><div class="wr-sum"><div><b>${g.n}</b><small>Partite</small></div><div><b>${g.goals}</b><small>Gol</small></div><div><b>${g.assists}</b><small>Assist</small></div><div><b>${P.length}</b><small>Giocatori</small></div><div><b>${avg.toFixed(1)}</b><small>Gol/partita</small></div><div><b>${g.mvp}</b><small>MVP</small></div></div><div class="wr-txt">Alla prossima stagione: il pallone non si sgonfia mai (quasi).</div><div class="wr-actions"><button type="button" onclick="wrShare()">Condividi immagine</button><button type="button" class="alt" onclick="closeWrapped()">Chiudi</button></div>`);
+  return S;
+}
 function wrRender() {
   if (!wr) return;
   const slides = wrSlides();
   wr.idx = Math.max(0, Math.min(wr.idx, slides.length - 1));
   const el = document.getElementById('wrapped-modal');
   el.innerHTML = `<div class="wr-bars">${slides.map((_, i) => `<i class="${i <= wr.idx ? 'on' : ''}"></i>`).join('')}</div>
-    <div class="wr-top"><select id="wr-player" aria-label="Giocatore" onchange="wrPick(this.value)">${wr.ids.map(id => `<option value="${id}" ${id === wr.pid ? 'selected' : ''}>${escapeHtml(playerNameOf(id))}</option>`).join('')}</select><button type="button" class="wr-x" onclick="closeWrapped()" aria-label="Chiudi">✕</button></div>
+    <div class="wr-top"><select id="wr-player" aria-label="Giocatore" onchange="wrPick(this.value)"><option value="__group" ${wr.mode === 'group' ? 'selected' : ''}>👥 Tutto il gruppo</option>${wr.ids.map(id => `<option value="${id}" ${(wr.mode !== 'group' && id === wr.pid) ? 'selected' : ''}>${escapeHtml(playerNameOf(id))}</option>`).join('')}</select><button type="button" class="wr-x" onclick="closeWrapped()" aria-label="Chiudi">✕</button></div>
     <div class="wr-slide" style="background:${WR_GRADS[wr.idx % WR_GRADS.length]}">${slides[wr.idx]}</div>
     ${wr.idx < slides.length - 1 ? '<div class="wr-hint">Tocca a destra per continuare · a sinistra per tornare</div>' : ''}`;
 }
-function wrPick(id) { if (!wr) return; wr.pid = id; wr.idx = 0; try { localStorage.setItem(ME_KEY, id); } catch (e) {} wrRender(); }
+function wrPick(id) { if (!wr) return; wr.idx = 0; if (id === '__group') { wr.mode = 'group'; } else { wr.mode = 'player'; wr.pid = id; try { localStorage.setItem(ME_KEY, id); } catch (e) {} } wrRender(); }
 function wrStep(d) { if (!wr) return; const n = wr.idx + d; if (n < 0) return; const total = document.querySelectorAll('#wrapped-modal .wr-bars i').length; if (n >= total) return; wr.idx = n; wrRender(); }
 document.addEventListener('click', e => {
   const m = document.getElementById('wrapped-modal');
@@ -4548,7 +4630,43 @@ document.addEventListener('keydown', e => {
   if (!wr) return;
   if (e.key === 'Escape') closeWrapped(); else if (e.key === 'ArrowRight') wrStep(1); else if (e.key === 'ArrowLeft') wrStep(-1);
 });
+async function wrGroupCanvasBlob() {
+  const g = wr.g || wrGroupData(wr.list), P = g.players;
+  const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  const grad = x.createLinearGradient(0, 0, W, H); grad.addColorStop(0, '#047857'); grad.addColorStop(1, '#1d4ed8');
+  x.fillStyle = grad; x.fillRect(0, 0, W, H);
+  const rg = x.createRadialGradient(W * 0.85, 120, 0, W * 0.85, 120, 700); rg.addColorStop(0, 'rgba(255,255,255,.25)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = rg; x.fillRect(0, 0, W, H);
+  x.textAlign = 'center'; x.fillStyle = '#fff';
+  x.font = '700 38px "DM Sans", sans-serif'; x.globalAlpha = .85; x.fillText(('WRAPPED DEL GRUPPO · ' + wr.label).toUpperCase(), W / 2, 170, 980); x.globalAlpha = 1;
+  x.font = '800 120px "Bricolage Grotesque", sans-serif'; x.fillText('La nostra stagione', W / 2, 400, 980);
+  const items = [['Partite', g.n], ['Gol', g.goals], ['Assist', g.assists], ['Giocatori', P.length], ['Gol/partita', g.n ? (g.goals / g.n).toFixed(1) : '0'], ['MVP', g.mvp]];
+  items.forEach((it, i) => {
+    const col = i % 3, row = Math.floor(i / 3), bx = 70 + col * 320, by = 520 + row * 290, bw = 300, bh = 260;
+    x.fillStyle = 'rgba(255,255,255,.17)'; x.beginPath(); x.roundRect(bx, by, bw, bh, 36); x.fill();
+    x.fillStyle = '#fff'; x.font = '800 110px "Bricolage Grotesque", sans-serif'; x.fillText(String(it[1]), bx + bw / 2, by + 150, bw - 30);
+    x.font = '700 32px "DM Sans", sans-serif'; x.globalAlpha = .85; x.fillText(it[0].toUpperCase(), bx + bw / 2, by + 215); x.globalAlpha = 1;
+  });
+  const lines = [];
+  const mx = (f, min) => P.filter(p => (min ? p.st.games >= min : true)).sort((a, b) => f(b) - f(a))[0];
+  const cap = mx(p => p.st.goals), ast = mx(p => p.st.assists), mv = mx(p => p.st.mvp), el = P.filter(p => p.elo && p.elo.games >= ELO_PROVISIONAL).sort((a, b) => b.elo.v - a.elo.v)[0];
+  if (cap && cap.st.goals) lines.push(['⚽ Capocannoniere', cap.name + ' · ' + cap.st.goals]);
+  if (ast && ast.st.assists) lines.push(['🎯 Re degli assist', ast.name + ' · ' + ast.st.assists]);
+  if (mv && mv.st.mvp) lines.push(['⭐ Più MVP', mv.name + ' · ' + mv.st.mvp]);
+  if (el) lines.push(['📈 Re dell\'Elo', el.name + ' · ' + Math.round(el.elo.v)]);
+  lines.forEach((l, i) => {
+    const y = 1180 + i * 130;
+    x.fillStyle = 'rgba(255,255,255,.17)'; x.beginPath(); x.roundRect(70, y - 80, 940, 110, 30); x.fill();
+    x.fillStyle = '#fff'; x.textAlign = 'left'; x.font = '600 38px "DM Sans", sans-serif'; x.fillText(l[0], 110, y - 10);
+    x.textAlign = 'right'; x.font = '800 46px "Bricolage Grotesque", sans-serif'; x.fillText(l[1], 970, y - 8, 520);
+  });
+  x.textAlign = 'center'; x.fillStyle = '#fff';
+  x.font = '700 40px "Bricolage Grotesque", sans-serif'; x.globalAlpha = .8; x.fillText('Squadre equilibrate', W / 2, 1790); x.globalAlpha = 1;
+  return await new Promise(res => c.toBlob(res, 'image/png'));
+}
 async function wrCanvasBlob() {
+  if (wr.mode === 'group') return wrGroupCanvasBlob();
   const st = wr.st, name = playerNameOf(wr.pid);
   const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d');
@@ -4581,10 +4699,10 @@ async function wrShare() {
   if (!wr) return;
   try {
     const blob = await wrCanvasBlob();
-    const fname = 'wrapped-' + playerNameOf(wr.pid).toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.png';
+    const fname = 'wrapped-' + (wr.mode === 'group' ? 'gruppo' : playerNameOf(wr.pid).toLowerCase().replace(/[^a-z0-9]+/g, '-')) + '.png';
     const file = new File([blob], fname, { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], title: 'Il mio Wrapped' }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+      try { await navigator.share({ files: [file], title: wr.mode === 'group' ? 'Il Wrapped del gruppo' : 'Il mio Wrapped' }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
     }
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a'); a.href = url; a.download = fname; document.body.appendChild(a); a.click(); a.remove();
