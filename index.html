@@ -517,6 +517,7 @@ body.tab-not-home .hero { padding-bottom: 26px; }
 .fig-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .fig-photo > span { font-family: 'Bricolage Grotesque','DM Sans',sans-serif; font-weight: 800; font-size: 34cqw; color: rgba(255,255,255,.92); text-shadow: 0 1cqw 3cqw rgba(0,0,0,.45); }
 .fig-num { position: absolute; left: 3cqw; top: 2.4cqw; font-weight: 800; font-size: 9cqw; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6); z-index: 2; }
+.fig-crowns { position: absolute; left: 3cqw; bottom: 9.5cqw; z-index: 2; font-style: normal; font-size: 9cqw; letter-spacing: .5cqw; filter: drop-shadow(0 1px 2px rgba(0,0,0,.7)); }
 .fig-pos { position: absolute; right: 3cqw; top: 3cqw; font-weight: 800; font-size: 8cqw; background: rgba(0,0,0,.55); color: #fff; border-radius: 999px; padding: .4cqw 3cqw; z-index: 2; }
 .fig-banner { margin: -7cqw 0 0; position: relative; z-index: 2; background: linear-gradient(180deg, rgba(8,14,34,.92), rgba(8,14,34,.98)); color: #fff; text-align: center; border-radius: 2.5cqw; padding: 1.6cqw 2cqw 1.8cqw; border-top: .8cqw solid var(--g3); }
 .fig-name { font-family: 'Bricolage Grotesque','DM Sans',sans-serif; font-weight: 800; font-size: 11cqw; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.15; }
@@ -542,6 +543,8 @@ body.tab-not-home .hero { padding-bottom: 26px; }
 .figzoom.open { display: flex; animation: fadeIn .22s ease-out; }
 .figzoom .fig { width: min(74vw, 320px); animation: figReveal .6s cubic-bezier(.2,.9,.3,1.1) both; }
 @keyframes figReveal { from { opacity: 0; transform: perspective(700px) rotateY(80deg) scale(.7); } to { opacity: 1; transform: perspective(700px) rotateY(0) scale(1); } }
+.figzoom-crowns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; max-width: min(84vw, 360px); }
+.figzoom-crowns span { background: rgba(245,179,1,.2); color: #ffd35a; border: 1px solid rgba(245,179,1,.55); border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 700; }
 .figzoom-why { margin: 0; max-width: min(78vw, 340px); text-align: center; color: rgba(255,255,255,.8); font-size: 12.5px; line-height: 1.4; }
 .figzoom-act { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .figzoom-act button { background: #fff; color: #111; border: 0; border-radius: 999px; padding: 11px 20px; font-weight: 700; font-size: 14.5px; cursor: pointer; box-shadow: none; }
@@ -735,7 +738,7 @@ body.tab-not-home .hero { padding-bottom: 26px; }
     <div class="alb-sub">🃏 Le figurine</div>
     <div class="alb-chips" id="album-filter"></div>
     <div class="album-grid" id="album-grid"></div>
-    <p class="hint" style="margin-top:12px;">Tocca una figurina per vederla da vicino e inclinarla. La rarità dipende dal valore della figurina, che unisce Elo, gol, assist, MVP e vittorie: bronzo, argento, oro e speciale per i migliori.</p>
+    <p class="hint" style="margin-top:12px;">Tocca una figurina per vederla da vicino e inclinarla. La rarità dipende dal valore della figurina, che unisce Elo, gol, assist, MVP e vittorie: bronzo, argento, oro e speciale per i migliori. Chi è primo in Elo, gol, assist o MVP (da solo o in due a pari merito) ha la figurina speciale, con la sua corona.</p>
   </section>
 
   <section class="card" id="seasons-section">
@@ -4744,7 +4747,14 @@ function figData() {
   });
   const have = out.filter(d => !d.empty);
   const best = have.filter(d => d.games >= ELO_PROVISIONAL).sort((a, b) => b.val - a.val)[0];
-  have.forEach(d => { d.tier = (best && best.id === d.id) || d.val >= 75 ? 'speciale' : d.val >= 48 ? 'oro' : d.val >= 30 ? 'argento' : 'bronzo'; });
+  // corone: chi è primo in una classifica (Elo, gol, assist, MVP) ha la figurina speciale
+  const lead = (key, f, min, ic, label) => { const c = have.filter(d => f(d) > (min || 0)); const m = Math.max(0, ...c.map(f)); if (m > 0) { const w = c.filter(d => f(d) === m); if (w.length <= 2) w.forEach(d => d.crowns.push({ ic, label })); } };
+  have.forEach(d => { d.crowns = []; });
+  const eligible = have.filter(d => d.games >= ELO_PROVISIONAL);
+  const mE = Math.max(0, ...eligible.map(d => d.elo));
+  if (mE) { const w = eligible.filter(d => d.elo === mE); if (w.length <= 2) w.forEach(d => d.crowns.push({ ic: '📈', label: 'Re dell\'Elo' })); }
+  lead('g', d => d.goals, 0, '⚽', 'Capocannoniere'); lead('a', d => d.assists, 0, '🎯', 'Re degli assist'); lead('m', d => d.mvp, 0, '⭐', 'Più MVP');
+  have.forEach(d => { d.tier = (best && best.id === d.id) || d.val >= 75 || d.crowns.length ? 'speciale' : d.val >= 48 ? 'oro' : d.val >= 30 ? 'argento' : 'bronzo'; });
   return out;
 }
 function figHtml(d) {
@@ -4753,7 +4763,7 @@ function figHtml(d) {
   const T = FIG_TIERS[d.tier], src = avatarSrc(d.id);
   const photo = src ? `<img src="${src}" alt="" loading="lazy">` : `<span>${escapeHtml(d.name.trim().slice(0, 2).toUpperCase())}</span>`;
   return `<div class="fig tier-${d.tier}" data-id="${d.id}" style="--g1:${T.g[0]};--g2:${T.g[1]};--g3:${T.g[2]};--ink:${T.ink};--line:${T.line}" role="button" tabindex="0" aria-label="Figurina ${escapeHtml(d.name)}, ${T.label}">
-    <div class="fig-in"><div class="fig-photo">${photo}<i class="fig-num">${num}</i><i class="fig-pos">${d.pos}</i></div>
+    <div class="fig-in"><div class="fig-photo">${photo}<i class="fig-num">${num}</i><i class="fig-pos">${d.pos}</i>${d.crowns && d.crowns.length ? `<i class="fig-crowns" title="${escapeHtml(d.crowns.map(c => c.label).join(', '))}">${d.crowns.map(c => c.ic).join('')}</i>` : ''}</div>
     <div class="fig-banner"><div class="fig-name">${escapeHtml(d.name)}</div>
     <div class="fig-stats"><div><b>${d.games}</b><small>PRE</small></div><div><b>${d.goals}</b><small>GOL</small></div><div><b>${d.assists}</b><small>ASS</small></div><div><b>${d.mvp}</b><small>MVP</small></div><div><b>${d.winPct}%</b><small>VIT</small></div><div><b>${d.elo}</b><small>ELO</small></div></div></div>
     <div class="fig-elo">${T.label} · valore ${d.val}</div></div><div class="fig-foil"></div><div class="fig-glare"></div></div>`;
@@ -4825,7 +4835,7 @@ function openFigZoom(id) {
   if (!d || d.empty) return;
   const z = document.getElementById('fig-zoom');
   const pc = k => Math.round(d.sub[k] * 100);
-  z.innerHTML = figHtml(d) + `<p class="figzoom-why">Valore ${d.val} = Elo ${pc('elo')}% · gol ${pc('gol')}% · assist ${pc('ass')}% · MVP ${pc('mvp')}% · vittorie ${pc('vit')}% (rispetto al migliore del gruppo, ridotto se hai giocato poco)</p><div class="figzoom-act"><button type="button" onclick="closeFigZoom(); openPlayer('${id}')">Scheda giocatore</button><button type="button" class="alt" onclick="closeFigZoom()">Chiudi</button></div>`;
+  z.innerHTML = figHtml(d) + (d.crowns && d.crowns.length ? `<div class="figzoom-crowns">${d.crowns.map(c => `<span>${c.ic} ${escapeHtml(c.label)}</span>`).join('')}</div>` : '') + `<p class="figzoom-why">Valore ${d.val} = Elo ${pc('elo')}% · gol ${pc('gol')}% · assist ${pc('ass')}% · MVP ${pc('mvp')}% · vittorie ${pc('vit')}% (rispetto al migliore del gruppo, ridotto se hai giocato poco)</p><div class="figzoom-act"><button type="button" onclick="closeFigZoom(); openPlayer('${id}')">Scheda giocatore</button><button type="button" class="alt" onclick="closeFigZoom()">Chiudi</button></div>`;
   z.classList.add('open'); figZoomOpen = true; document.body.style.overflow = 'hidden';
   try { if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function' && !localStorage.getItem('squadre-motion-v1')) { DeviceOrientationEvent.requestPermission().then(r => { if (r === 'granted') localStorage.setItem('squadre-motion-v1', '1'); }).catch(() => {}); } } catch (e) {}
 }
