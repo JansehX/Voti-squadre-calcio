@@ -778,7 +778,7 @@ body.tab-not-home .hero { padding-bottom: 26px; }
 
   <section class="card" id="elo-section">
     <h2><span class="step-num">E</span>Classifica Elo</h2>
-    <p class="hint">Un punteggio basato solo sui risultati reali: ogni partita lo sposta in su o in giù per tutti i giocatori in campo, di più se vincere era improbabile. Parti tutti da 1000.</p>
+    <p class="hint">Un punteggio basato solo sui risultati reali: ogni partita lo sposta in su o in giù per tutti i giocatori in campo, di più se vincere era improbabile. Parti tutti da 1000. Con poche partite il punteggio resta vicino a 1000 e si "sblocca" man mano che giochi: chi ha vinto 2 partite non supera chi ne ha giocate 20 con ottimi risultati.</p>
     <div id="elo-chart"></div>
     <div id="elo-list"></div>
     <details style="margin-top:10px;">
@@ -788,6 +788,9 @@ body.tab-not-home .hero { padding-bottom: 26px; }
       <p class="hint">Dopo la partita, ogni giocatore di A cambia di:</p>
       <div class="formula">ΔR = K · G · (S − E<sub>A</sub>)</div>
       <p class="hint">con K = 32 (quanto pesa una partita), S = 1 se vince, ½ se pareggia, 0 se perde, e G che premia le vittorie larghe (1 fino a 1 gol di scarto, 1,5 con 2 gol, (11 + scarto) / 8 da 3 in su). I giocatori dell'altra squadra cambiano della stessa quantità con segno opposto. Esempio: se vinci una partita che avevi il 50% di probabilità di vincere con 1 gol di scarto, guadagni 32 · 1 · (1 − 0,5) = 16 punti. Chi ha giocato meno di 3 partite è "provvisorio".</p>
+      <p class="hint">Per non premiare chi ha giocato poco, il punteggio mostrato è "prudente": si avvicina a 1000 in base alle partite giocate <em>n</em>:</p>
+      <div class="formula">Elo mostrato = 1000 + (R − 1000) · n / (n + 5)</div>
+      <p class="hint">Con 1 partita conta 1/6 dello scostamento, con 5 partite metà, con 20 partite l'80%. Così la classifica non è guidata da chi ha avuto poche partite fortunate.</p>
     </details>
   </section>
 
@@ -3221,6 +3224,10 @@ function renderSim() {
 }
 // ---- Elo, chimica di coppia e rivalità: tutto calcolato dalle partite salvate ----
 const ELO_START = 1000, ELO_K = 32, ELO_PROVISIONAL = 3;
+// Elo "prudente": con poche partite il valore viene avvicinato a 1000 (non c'è ancora abbastanza prova).
+//   Elo mostrato = 1000 + (Elo grezzo − 1000) · n / (n + ELO_SHRINK)      con n = partite giocate
+const ELO_SHRINK = 5;
+const eloShrink = (raw, n) => ELO_START + (raw - ELO_START) * n / (n + ELO_SHRINK);
 // Uomo in più: la squadra più numerosa ha un vantaggio  k·ln(nA/nB)  sul "logit" della vittoria.
 // In punti Elo:  400/ln(10) ≈ 173,7 punti per unità di logit  (5 contro 4 → ≈ 116 punti).
 const SIZE_K = 3, ELO_PER_LOGIT = 400 / Math.LN10;
@@ -3239,10 +3246,13 @@ function eloCalc(list) {
     const gd = Math.abs(sc.a - sc.b);
     const G = gd <= 1 ? 1 : gd === 2 ? 1.5 : (11 + gd) / 8;
     const d = ELO_K * G * (S - E);
-    A.forEach(p => { R[p.id] = r(p.id) + d; games[p.id] = (games[p.id] || 0) + 1; last[p.id] = d; });
-    B.forEach(p => { R[p.id] = r(p.id) - d; games[p.id] = (games[p.id] || 0) + 1; last[p.id] = -d; });
+    [[A, d], [B, -d]].forEach(([L, dd]) => L.forEach(p => {
+      const g0 = games[p.id] || 0, before = eloShrink(r(p.id), g0);
+      R[p.id] = r(p.id) + dd; games[p.id] = g0 + 1;
+      last[p.id] = eloShrink(R[p.id], g0 + 1) - before;
+    }));
   });
-  return Object.keys(R).map(id => ({ id, name: playerNameOf(id), elo: R[id], games: games[id], last: last[id] }))
+  return Object.keys(R).map(id => ({ id, name: playerNameOf(id), elo: eloShrink(R[id], games[id]), raw: R[id], games: games[id], last: last[id] }))
     .sort((a, b) => b.elo - a.elo);
 }
 function renderElo() {
@@ -3383,7 +3393,7 @@ const ELO_COLORS = ['#1d4ed8', '#f5b301', '#e0457b', '#1c9a6c', '#8b5cf6', '#f97
 let eloChartSel = null;   // insieme di id mostrati nel grafico (null = scelta automatica)
 function eloHistory() {
   const played = scopeMatches().filter(matchHasResult).sort((a, b) => new Date(a.date) - new Date(b.date));
-  const R = {}, first = {}, series = {};
+  const R = {}, first = {}, series = {}, gc = {};
   const n = played.length;
   played.forEach((m, k) => {
     const A = m.teamA || [], B = m.teamB || [];
@@ -3398,13 +3408,14 @@ function eloHistory() {
     const d = ELO_K * G * (S - E);
     [[A, d], [B, -d]].forEach(([L, dd]) => L.forEach(p => {
       if (!(p.id in first)) { first[p.id] = k; series[p.id] = new Array(n + 1).fill(null); series[p.id][k] = ELO_START; }
-      R[p.id] = r(p.id) + dd;
-      series[p.id][k + 1] = R[p.id];
+      R[p.id] = r(p.id) + dd; gc[p.id] = (gc[p.id] || 0) + 1;
+      series[p.id][k + 1] = eloShrink(R[p.id], gc[p.id]);
     }));
     // chi non ha giocato questa partita mantiene il valore
-    Object.keys(series).forEach(id => { if (series[id][k + 1] === null) series[id][k + 1] = R[id]; });
+    Object.keys(series).forEach(id => { if (series[id][k + 1] === null) series[id][k + 1] = eloShrink(R[id], gc[id]); });
   });
-  return { played, series, R };
+  const Rs = {}; Object.keys(R).forEach(id => { Rs[id] = eloShrink(R[id], gc[id]); });
+  return { played, series, R: Rs };
 }
 function eloChartToggle(id) {
   const h = eloHistory();
