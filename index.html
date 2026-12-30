@@ -778,7 +778,7 @@ body.tab-not-home .hero { padding-bottom: 26px; }
 
   <section class="card" id="elo-section">
     <h2><span class="step-num">E</span>Classifica Elo</h2>
-    <p class="hint">Un punteggio basato solo sui risultati reali: ogni partita lo sposta in su o in giù per tutti i giocatori in campo, di più se vincere era improbabile. Parti tutti da 1000. Con poche partite il punteggio resta vicino a 1000, e sotto le 5 partite sei "provvisorio": compari in fondo senza posizione, fuori da premi e corone. Il punteggio si "sblocca" man mano che giochi: chi ha vinto 2 partite non supera chi ne ha giocate 20 con ottimi risultati.</p>
+    <p class="hint">Un punteggio basato solo sui risultati reali: ogni partita lo sposta in su o in giù per tutti i giocatori in campo, di più se vincere era improbabile. Parti tutti da 1000. Con poche partite il punteggio resta vicino a 1000, e sotto le 7 partite sei "provvisorio": compari in fondo senza posizione, fuori da premi e corone. Il punteggio si "sblocca" man mano che giochi: chi ha vinto 2 partite non supera chi ne ha giocate 20 con ottimi risultati.</p>
     <div id="elo-chart"></div>
     <div id="elo-list"></div>
     <details style="margin-top:10px;">
@@ -3223,7 +3223,7 @@ function renderSim() {
     <p class="hint" style="margin-top:12px;">Come si calcola: la forza di ogni squadra è la media dei punteggi tecnici dei suoi giocatori; la differenza decide come si dividono i gol totali tipici (${h.mu.toFixed(1)} a partita${h.played >= 2 ? ', dalle partite giocate' : ', valore di partenza finché hai meno di 2 partite con risultato'}), e da lì si ricavano tutte le probabilità.</p>`;
 }
 // ---- Elo, chimica di coppia e rivalità: tutto calcolato dalle partite salvate ----
-const ELO_START = 1000, ELO_K = 32, ELO_PROVISIONAL = 5; // sotto 5 partite il giocatore è "provvisorio": resta in fondo alla classifica e fuori da premi e corone
+const ELO_START = 1000, ELO_K = 32, ELO_PROVISIONAL = 7; // sotto 7 partite il giocatore è "provvisorio": resta in fondo alla classifica e fuori da premi e corone
 // Elo "prudente": con poche partite il valore viene avvicinato a 1000 (non c'è ancora abbastanza prova).
 //   Elo mostrato = 1000 + (Elo grezzo − 1000) · n / (n + ELO_SHRINK)      con n = partite giocate
 const ELO_SHRINK = 5;
@@ -3278,14 +3278,14 @@ function renderElo() {
   const eHi = rows[0].elo, eLo = rows[rows.length - 1].elo - 40;
   box.innerHTML = rows.map((r, i) => {
     const up = r.last >= 0;
-    const chip = r.games < ELO_PROVISIONAL ? '<span class="elo-chip prov" title="Meno di 5 partite: non entra in classifica">provvisorio</span>'
+    const chip = r.games < ELO_PROVISIONAL ? '<span class="elo-chip prov" title="Meno di 7 partite: non entra in classifica">provvisorio</span>'
       : tag[r.id] === 'over' ? '<span class="elo-chip over" title="I voti degli amici lo mettono più in alto di quanto dicano i risultati">sopravvalutato</span>'
       : tag[r.id] === 'under' ? '<span class="elo-chip under" title="I risultati lo mettono più in alto di quanto dicano i voti degli amici">sottovalutato</span>' : '';
     return `<div class="team-card rk" style="cursor:default; --w:${Math.max(4, Math.min(100, Math.round((r.elo - eLo) / Math.max(1, eHi - eLo) * 100)))}%; --d:${i * 60}ms;"><i class="rk-bar"></i>
       <span>${r.games < ELO_PROVISIONAL ? '·' : rankMedal(i)} ${pnameHtml(r.id, r.name)}${chip}</span>
       <span><strong>${Math.round(r.elo)}</strong> <span style="color:${up ? 'var(--accent)' : 'var(--danger)'}; font-size:12px;">${up ? '▲' : '▼'} ${Math.abs(Math.round(r.last))}</span> <span style="color:var(--text-muted); font-size:11px;">· ${r.games} ${r.games === 1 ? 'partita' : 'partite'}</span></span>
     </div>`;
-  }).join('') + (isVoteOnlyMode ? '' : '<p class="hint" style="margin-top:8px;">"Sopravvalutato" e "sottovalutato" (visibili solo a te) confrontano la posizione per Elo con quella per media dei voti degli amici, tra chi ha almeno 5 partite e abbastanza voti.</p>');
+  }).join('') + (isVoteOnlyMode ? '' : '<p class="hint" style="margin-top:8px;">"Sopravvalutato" e "sottovalutato" (visibili solo a te) confrontano la posizione per Elo con quella per media dei voti degli amici, tra chi ha almeno 7 partite e abbastanza voti.</p>');
 }
 function pairData() {
   const played = scopeMatches().filter(matchHasResult);
@@ -4803,11 +4803,11 @@ function awardsData() {
     { ic: '⭐', t: 'Il più MVP', d: 'Più premi MVP', rows: top(info.filter(x => x.st.mvp > 0), x => x.st.mvp, v => v + ' MVP', 1) },
     { ic: '🔥', t: 'Il più continuo', d: 'Più partite di fila senza saltarne una', rows: top(info.filter(x => x.best >= 2), x => x.best, (v, x) => v + ' di fila' + (x.cur === x.best && x.cur > 1 ? ' · in corso' : ''), 1) },
     { ic: '🎖️', t: 'Il fedelissimo', d: 'Più presenze', rows: top(info, x => x.n, v => v + ' presenze', 1) },
-    { ic: '⚡', t: 'Il decisivo', d: 'Gol + assist a partita (min. 5 partite)', rows: top(info.filter(x => x.st.goals + x.st.assists > 0), x => (x.st.goals + x.st.assists) / x.n, v => v.toFixed(2) + ' a partita') },
+    { ic: '⚡', t: 'Il decisivo', d: 'Gol + assist a partita (min. 7 partite)', rows: top(info.filter(x => x.st.goals + x.st.assists > 0), x => (x.st.goals + x.st.assists) / x.n, v => v.toFixed(2) + ' a partita') },
     { ic: '🎰', t: 'Sempre a segno', d: 'Percentuale di partite con almeno un gol o assist (min. 3)', rows: top(info.filter(x => x.scoring > 0), x => x.scoring / x.n, v => Math.round(v * 100) + '%') },
-    { ic: '🏅', t: 'Il vincente', d: 'Percentuale di vittorie (min. 5 partite)', rows: top(info, x => x.st.w / x.n, (v, x) => Math.round(v * 100) + '% · ' + x.st.w + 'V') },
+    { ic: '🏅', t: 'Il vincente', d: 'Percentuale di vittorie (min. 7 partite)', rows: top(info, x => x.st.w / x.n, (v, x) => Math.round(v * 100) + '% · ' + x.st.w + 'V') },
     { ic: '🧱', t: 'Il muro', d: 'Meno gol subiti a partita (min. 3)', rows: top(info, x => x.conceded / x.n, v => v.toFixed(1) + ' subiti a partita', MIN, true) },
-    { ic: '📈', t: 'Re dell\'Elo', d: 'Punteggio Elo più alto (min. 5 partite)', rows: info.filter(x => elo[x.id] && elo[x.id].games >= ELO_PROVISIONAL).sort((a, b) => elo[b.id].elo - elo[a.id].elo).slice(0, 3).map(x => ({ id: x.id, name: x.name, val: 'Elo ' + Math.round(elo[x.id].elo) })) },
+    { ic: '📈', t: 'Re dell\'Elo', d: 'Punteggio Elo più alto (min. 7 partite)', rows: info.filter(x => elo[x.id] && elo[x.id].games >= ELO_PROVISIONAL).sort((a, b) => elo[b.id].elo - elo[a.id].elo).slice(0, 3).map(x => ({ id: x.id, name: x.name, val: 'Elo ' + Math.round(elo[x.id].elo) })) },
     { ic: '🧠', t: 'Il preferito dagli amici', d: 'Miglior media voti (almeno ' + PROVISIONAL_BELOW + ' voti)', rows: roster.filter(r => perfStatsCache[r.id] && perfStatsCache[r.id].count >= PROVISIONAL_BELOW).sort((a, b) => perfStatsCache[b.id].weighted - perfStatsCache[a.id].weighted).slice(0, 3).map(r => ({ id: r.id, name: r.name, val: perfStatsCache[r.id].weighted.toFixed(2) })) },
     { ic: '🙈', t: 'Il re dell\'autogol', d: 'Più autogol (premio simpatia)', rows: top(info.filter(x => x.st.og > 0), x => x.st.og, v => v + ' autogol', 1) }
   ];
