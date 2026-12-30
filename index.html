@@ -787,7 +787,7 @@ body.tab-not-home .hero { padding-bottom: 26px; }
       <div class="formula">E<sub>A</sub> = 1 / (1 + 10<sup>(R<sub>B</sub> − R<sub>A</sub>) / 400</sup>)</div>
       <p class="hint">Dopo la partita, ogni giocatore di A cambia di:</p>
       <div class="formula">ΔR = K · G · (S − E<sub>A</sub>)</div>
-      <p class="hint">con K = 32 (quanto pesa una partita), S = 1 se vince, ½ se pareggia, 0 se perde, e G che premia le vittorie larghe (1 fino a 1 gol di scarto, 1,5 con 2 gol, (11 + scarto) / 8 da 3 in su). I giocatori dell'altra squadra cambiano della stessa quantità con segno opposto. Esempio: se vinci una partita che avevi il 50% di probabilità di vincere con 1 gol di scarto, guadagni 32 · 1 · (1 − 0,5) = 16 punti. Chi ha giocato meno di 3 partite è "provvisorio".</p>
+      <p class="hint">con K = 32 (quanto pesa una partita), S = 1 se vince, ½ se pareggia, 0 se perde, e G che premia le vittorie larghe (1 fino a 1 gol di scarto, 1,5 con 2 gol, (11 + scarto) / 8 da 3 in su). I giocatori dell'altra squadra cambiano della stessa quantità con segno opposto. Esempio: se vinci una partita che avevi il 50% di probabilità di vincere con 1 gol di scarto, guadagni 32 · 1 · (1 − 0,5) = 16 punti. Chi ha giocato meno di 7 partite è "provvisorio": compare in fondo, senza posizione.</p>
       <p class="hint">Per non premiare chi ha giocato poco, il punteggio mostrato è "prudente": si avvicina a 1000 in base alle partite giocate <em>n</em>:</p>
       <div class="formula">Elo mostrato = 1000 + (R − 1000) · n / (n + 5)</div>
       <p class="hint">Con 1 partita conta 1/6 dello scostamento, con 5 partite metà, con 20 partite l'80%. Così la classifica non è guidata da chi ha avuto poche partite fortunate.</p>
